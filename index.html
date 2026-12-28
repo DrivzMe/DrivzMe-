@@ -3,10 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0d1015" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DrivzMe" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <title>DrivzMe — Mr. Wolf Dispatch</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
-    :root { --bg:#0d1015; --panel:#151a22; --line:#2a3342; --txt:#eef2f7; --muted:#9aa7b8; --acc:#22c55e; --rej:#ef4444; --btn:#2563eb; }
+    :root { --bg:#0d1015; --panel:#151a22; --line:#2a3342; --txt:#eef2f7; --muted:#9aa7b8; --acc:#22c55e; --warn:#f59e0b; --rej:#ef4444; --btn:#2563eb; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); padding:14px; }
     .wrap { max-width:680px; margin:0 auto; display:grid; gap:12px; }
     .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
@@ -18,7 +24,7 @@
     button { background:var(--btn); border:none; font-weight:700; cursor:pointer; }
     button.sec { background:#232b38; border:1px solid var(--line); }
     .verdict { font-size:22px; font-weight:900; letter-spacing:.03em; margin-top:8px; }
-    .accept { color:var(--acc); } .reject { color:var(--rej); }
+    .accept { color:var(--acc); } .borderline { color:var(--warn); } .reject { color:var(--rej); }
     .log { max-height:220px; overflow:auto; font-size:12px; display:grid; gap:6px; margin-top:8px; }
     .row { border:1px solid var(--line); border-radius:8px; padding:8px; background:#0d1015; }
     .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#1e293b; margin-bottom:6px; }
@@ -27,48 +33,53 @@
 <body>
   <div class="wrap">
     <div class="card">
-      <div class="badge">DRIVZME · INDEPENDENT COPILOT</div>
-      <div id="gate" class="muted">Status: Trial / Unlocked (append <code>?access=PRO</code> after Stripe redirect).</div>
+      <div class="badge">DRIVZME v1.2 · INDEPENDENT COPILOT</div>
+      <div id="gate" class="muted">Status: Trial / Local Preview (Worker entitlement hook ready).</div>
       <div class="grid3" style="margin-top:8px">
         <input id="floor" type="number" step="0.1" value="4.0" title="Soft floor $/mi" />
         <input id="mpg" type="number" step="0.1" value="21.3" title="Vehicle MPG" />
         <input id="gas" type="number" step="0.01" value="3.15" title="Gas $/gal" />
       </div>
-      <label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:8px">
-        <input id="storm" type="checkbox" style="width:auto" /> Severe weather mode (+$0.50/mi floor)
-      </label>
+      <div class="grid2" style="margin-top:8px">
+        <label class="muted" style="display:flex;gap:8px;align-items:center">
+          <input id="storm" type="checkbox" style="width:auto" /> Severe weather (+$0.50/mi)
+        </label>
+        <label class="muted" style="display:flex;gap:8px;align-items:center">
+          <input id="alcohol" type="checkbox" style="width:auto" /> Alcohol / ID check
+        </label>
+      </div>
     </div>
 
     <div class="card">
-      <h2>1. Drop Offer Screenshot or Enter Numbers</h2>
-      <input id="imgInput" type="file" accept="image/*" style="margin-bottom:8px" />
-      <div id="ocrStatus" class="muted">Paste/upload a screenshot or enter pay & miles below.</div>
+      <h2>1. Capture Offer Screenshot or Enter Numbers</h2>
+      <div class="grid2" style="margin-bottom:8px">
+        <button class="sec" type="button" onclick="pasteScreenshot()">Paste Screenshot</button>
+        <input id="imgInput" type="file" accept="image/*" />
+      </div>
+      <div id="ocrStatus" class="muted">Paste/upload a screenshot or enter pay &amp; miles below.</div>
       <div class="grid3" style="margin-top:8px">
         <input id="pay" type="number" step="0.01" placeholder="Pay ($)" />
         <input id="miles" type="number" step="0.1" placeholder="Loaded mi" />
         <input id="mins" type="number" step="1" value="30" placeholder="Est mins" />
       </div>
+      <div class="grid2" style="margin-top:8px">
+        <input id="returnMi" type="number" step="0.1" value="0" placeholder="Return deadhead mi" />
+        <input id="minGross" type="number" step="0.5" value="12" placeholder="Min ticket ($)" />
+      </div>
       <textarea id="items" rows="2" placeholder="Store, items/units, notes..." style="margin-top:8px"></textarea>
       <div class="grid3" style="margin-top:8px">
-        <button onclick="runVerdict()">Verdict</button>
-        <button class="sec" onclick="speak()">Speaker</button>
-        <button class="sec" onclick="exportCsv()">Export CSV</button>
+        <button type="button" onclick="runVerdict()">Verdict</button>
+        <button class="sec" type="button" onclick="speak()">Speaker</button>
+        <button class="sec" type="button" onclick="exportCsv()">Export CSV</button>
       </div>
       <div id="verdict" class="verdict"></div>
       <div id="plan" class="muted" style="margin-top:6px"></div>
     </div>
 
     <div class="card">
-      <h2>2. Live Reconciliation & History</h2>
+      <h2>2. Live Reconciliation &amp; History</h2>
       <div id="kpis" class="muted">Runs: 0 | Gross: $0.00 | Fuel: $0.00 | Net: $0.00 | Avg $/hr: $0.00</div>
       <div id="history" class="log"></div>
-    </div>
-
-    <div class="card">
-      <h2>3. AssistiveTouch Setup (iPhone)</h2>
-      <div class="muted">
-        Single tap: Screenshot & Copy · Double tap: Shopper app · Long hold: DrivzMe (map from Gemini once installed).
-      </div>
     </div>
   </div>
 
@@ -77,7 +88,7 @@
     let logs = JSON.parse(localStorage.getItem(KEY) || '[]');
     let lastSpeech = '';
     const params = new URLSearchParams(location.search);
-    if (params.get('access') === 'PRO') localStorage.setItem('drivzme_pro', '1');
+    if (params.get('session_id')) localStorage.setItem('drivzme_pending_session', params.get('session_id'));
 
     function activeFloor() {
       const base = parseFloat(document.getElementById('floor').value) || 4.0;
@@ -94,8 +105,28 @@
       const miMatch = txt.match(/(\d+(?:\.\d+)?)\s*mi/i);
       if (payMatch) document.getElementById('pay').value = payMatch[1];
       if (miMatch) document.getElementById('miles').value = miMatch[1];
+      if (/wine|liquor|beer|alcohol/i.test(txt)) document.getElementById('alcohol').checked = true;
       document.getElementById('items').value = txt.replace(/\s+/g, ' ').trim().slice(0, 180);
       status.textContent = 'OCR extracted. Verify numbers and hit Verdict.';
+    }
+
+    async function pasteScreenshot() {
+      const status = document.getElementById('ocrStatus');
+      try {
+        if (!navigator.clipboard?.read) throw new Error('no-clipboard');
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imgType = item.types.find(t => t.startsWith('image/'));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            return parseImage(blob);
+          }
+        }
+        status.textContent = 'No image on clipboard. Use Choose File or iOS Share Sheet.';
+      } catch {
+        status.textContent = 'iOS blocked clipboard read. Opening Photo Library...';
+        document.getElementById('imgInput').click();
+      }
     }
 
     document.getElementById('imgInput').addEventListener('change', e => {
@@ -106,37 +137,53 @@
       if (item) parseImage(item.getAsFile());
     });
 
-    function battlePlan(notes) {
+    function battlePlan(notes, alcohol) {
       const heavy = /water|case|pack|fancy feast|heavy|bulk/i.test(notes);
+      const idNote = alcohol ? ' Verify ID before handing off; skip waiting if no answer.' : '';
       return heavy
-        ? 'Battle plan: Grab heavy/bulk items last on a flat cart, stage near trunk, confirm replacements once before checkout.'
-        : 'Battle plan: Shop dry aisles first, chilled/frozen last, self-checkout if under 15 units, text ETA on arrival.';
+        ? 'Heavy/bulk last on flat cart, stage near trunk, confirm replacements once.' + idNote
+        : 'Dry aisles first, chilled/frozen last, self-checkout under 15 units, text ETA.' + idNote;
     }
 
     function runVerdict() {
       const pay = parseFloat(document.getElementById('pay').value) || 0;
       const miles = Math.max(parseFloat(document.getElementById('miles').value) || 0, 0.1);
+      const retMi = Math.max(parseFloat(document.getElementById('returnMi').value) || 0, 0);
+      const minGross = parseFloat(document.getElementById('minGross').value) || 12;
       const mins = Math.max(parseFloat(document.getElementById('mins').value) || 30, 1);
       const mpg = Math.max(parseFloat(document.getElementById('mpg').value) || 21.3, 1);
       const gas = parseFloat(document.getElementById('gas').value) || 3.15;
+      const alcohol = document.getElementById('alcohol').checked;
       const notes = document.getElementById('items').value.trim();
 
+      const totalMi = miles + retMi;
       const rate = pay / miles;
-      const fuel = (miles / mpg) * gas;
+      const allInRate = pay / totalMi;
+      const fuel = (totalMi / mpg) * gas;
       const net = pay - fuel;
       const hr = net / (mins / 60);
       const floor = activeFloor();
-      const accept = rate >= floor;
+
+      let state = 'REJECT';
+      if (rate >= floor && pay >= minGross && (!alcohol || pay >= minGross + 2)) {
+        state = 'ACCEPT';
+      } else if (rate >= floor && (pay < minGross || alcohol)) {
+        state = 'BORDERLINE';
+      }
 
       const vEl = document.getElementById('verdict');
-      vEl.className = 'verdict ' + (accept ? 'accept' : 'reject');
-      vEl.textContent = `${accept ? 'ACCEPT' : 'REJECT'} — $${rate.toFixed(2)}/mi (Floor $${floor.toFixed(2)})`;
-      const plan = accept ? battlePlan(notes) : 'Skip and hold staging seam; do not log as completed run.';
-      document.getElementById('plan').textContent = `${plan} · Est net $${net.toFixed(2)} ($${hr.toFixed(2)}/hr).`;
-      lastSpeech = `${accept ? 'Accept' : 'Reject'}. $${rate.toFixed(2)} per mile. ${plan}`;
+      vEl.className = 'verdict ' + (state === 'ACCEPT' ? 'accept' : state === 'BORDERLINE' ? 'borderline' : 'reject');
+      vEl.textContent = `${state} — $${rate.toFixed(2)}/mi ($${allInRate.toFixed(2)} all-in, Floor $${floor.toFixed(2)})`;
 
-      if (accept) {
-        logs.unshift({ ts: new Date().toLocaleTimeString(), pay, miles, mins, fuel, net, notes });
+      const plan = state === 'REJECT'
+        ? 'Skip and hold staging seam; do not log.'
+        : battlePlan(notes, alcohol);
+
+      document.getElementById('plan').textContent = `${plan} · Est net $${net.toFixed(2)} ($${hr.toFixed(2)}/hr).`;
+      lastSpeech = `${state}. $${rate.toFixed(2)} per mile. ${plan}`;
+
+      if (state !== 'REJECT') {
+        logs.unshift({ ts: new Date().toLocaleTimeString(), pay, miles: totalMi, mins, fuel, net, notes: `[${state}] ${notes}` });
         localStorage.setItem(KEY, JSON.stringify(logs));
         render();
       }
