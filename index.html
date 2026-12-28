@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DrivzMe — Mr. Wolf Dispatch</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root { --bg:#0d1015; --panel:#151a22; --line:#2a3342; --txt:#eef2f7; --muted:#9aa7b8; --acc:#22c55e; --rej:#ef4444; --btn:#2563eb; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); padding:14px; }
+    .wrap { max-width:680px; margin:0 auto; display:grid; gap:12px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+    h1,h2,h3 { margin:0 0 8px; font-size:16px; }
+    .muted { color:var(--muted); font-size:13px; line-height:1.4; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    input,textarea,button { width:100%; box-sizing:border-box; border-radius:8px; border:1px solid var(--line); background:#0d1015; color:var(--txt); padding:10px; font-size:14px; }
+    button { background:var(--btn); border:none; font-weight:700; cursor:pointer; }
+    button.sec { background:#232b38; border:1px solid var(--line); }
+    .verdict { font-size:22px; font-weight:900; letter-spacing:.03em; margin-top:8px; }
+    .accept { color:var(--acc); } .reject { color:var(--rej); }
+    .log { max-height:220px; overflow:auto; font-size:12px; display:grid; gap:6px; margin-top:8px; }
+    .row { border:1px solid var(--line); border-radius:8px; padding:8px; background:#0d1015; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#1e293b; margin-bottom:6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="badge">DRIVZME · INDEPENDENT COPILOT</div>
+      <div id="gate" class="muted">Status: Trial / Unlocked (append <code>?access=PRO</code> after Stripe redirect).</div>
+      <div class="grid3" style="margin-top:8px">
+        <input id="floor" type="number" step="0.1" value="4.0" title="Soft floor $/mi" />
+        <input id="mpg" type="number" step="0.1" value="21.3" title="Vehicle MPG" />
+        <input id="gas" type="number" step="0.01" value="3.15" title="Gas $/gal" />
+      </div>
+      <label class="muted" style="display:flex;gap:8px;align-items:center;margin-top:8px">
+        <input id="storm" type="checkbox" style="width:auto" /> Severe weather mode (+$0.50/mi floor)
+      </label>
+    </div>
+
+    <div class="card">
+      <h2>1. Drop Offer Screenshot or Enter Numbers</h2>
+      <input id="imgInput" type="file" accept="image/*" style="margin-bottom:8px" />
+      <div id="ocrStatus" class="muted">Paste/upload a screenshot or enter pay & miles below.</div>
+      <div class="grid3" style="margin-top:8px">
+        <input id="pay" type="number" step="0.01" placeholder="Pay ($)" />
+        <input id="miles" type="number" step="0.1" placeholder="Loaded mi" />
+        <input id="mins" type="number" step="1" value="30" placeholder="Est mins" />
+      </div>
+      <textarea id="items" rows="2" placeholder="Store, items/units, notes..." style="margin-top:8px"></textarea>
+      <div class="grid3" style="margin-top:8px">
+        <button onclick="runVerdict()">Verdict</button>
+        <button class="sec" onclick="speak()">Speaker</button>
+        <button class="sec" onclick="exportCsv()">Export CSV</button>
+      </div>
+      <div id="verdict" class="verdict"></div>
+      <div id="plan" class="muted" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Live Reconciliation & History</h2>
+      <div id="kpis" class="muted">Runs: 0 | Gross: $0.00 | Fuel: $0.00 | Net: $0.00 | Avg $/hr: $0.00</div>
+      <div id="history" class="log"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. AssistiveTouch Setup (iPhone)</h2>
+      <div class="muted">
+        Single tap: Screenshot & Copy · Double tap: Shopper app · Long hold: DrivzMe (map from Gemini once installed).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'drivzme_v1_logs';
+    let logs = JSON.parse(localStorage.getItem(KEY) || '[]');
+    let lastSpeech = '';
+    const params = new URLSearchParams(location.search);
+    if (params.get('access') === 'PRO') localStorage.setItem('drivzme_pro', '1');
+
+    function activeFloor() {
+      const base = parseFloat(document.getElementById('floor').value) || 4.0;
+      const storm = document.getElementById('storm').checked;
+      return storm ? base + 0.5 : base;
+    }
+
+    async function parseImage(file) {
+      const status = document.getElementById('ocrStatus');
+      status.textContent = 'Reading screenshot...';
+      const { data } = await Tesseract.recognize(file, 'eng');
+      const txt = data.text || '';
+      const payMatch = txt.match(/\$\s*(\d+(?:\.\d{2})?)/);
+      const miMatch = txt.match(/(\d+(?:\.\d+)?)\s*mi/i);
+      if (payMatch) document.getElementById('pay').value = payMatch[1];
+      if (miMatch) document.getElementById('miles').value = miMatch[1];
+      document.getElementById('items').value = txt.replace(/\s+/g, ' ').trim().slice(0, 180);
+      status.textContent = 'OCR extracted. Verify numbers and hit Verdict.';
+    }
+
+    document.getElementById('imgInput').addEventListener('change', e => {
+      if (e.target.files?.[0]) parseImage(e.target.files[0]);
+    });
+    window.addEventListener('paste', e => {
+      const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+      if (item) parseImage(item.getAsFile());
+    });
+
+    function battlePlan(notes) {
+      const heavy = /water|case|pack|fancy feast|heavy|bulk/i.test(notes);
+      return heavy
+        ? 'Battle plan: Grab heavy/bulk items last on a flat cart, stage near trunk, confirm replacements once before checkout.'
+        : 'Battle plan: Shop dry aisles first, chilled/frozen last, self-checkout if under 15 units, text ETA on arrival.';
+    }
+
+    function runVerdict() {
+      const pay = parseFloat(document.getElementById('pay').value) || 0;
+      const miles = Math.max(parseFloat(document.getElementById('miles').value) || 0, 0.1);
+      const mins = Math.max(parseFloat(document.getElementById('mins').value) || 30, 1);
+      const mpg = Math.max(parseFloat(document.getElementById('mpg').value) || 21.3, 1);
+      const gas = parseFloat(document.getElementById('gas').value) || 3.15;
+      const notes = document.getElementById('items').value.trim();
+
+      const rate = pay / miles;
+      const fuel = (miles / mpg) * gas;
+      const net = pay - fuel;
+      const hr = net / (mins / 60);
+      const floor = activeFloor();
+      const accept = rate >= floor;
+
+      const vEl = document.getElementById('verdict');
+      vEl.className = 'verdict ' + (accept ? 'accept' : 'reject');
+      vEl.textContent = `${accept ? 'ACCEPT' : 'REJECT'} — $${rate.toFixed(2)}/mi (Floor $${floor.toFixed(2)})`;
+      const plan = accept ? battlePlan(notes) : 'Skip and hold staging seam; do not log as completed run.';
+      document.getElementById('plan').textContent = `${plan} · Est net $${net.toFixed(2)} ($${hr.toFixed(2)}/hr).`;
+      lastSpeech = `${accept ? 'Accept' : 'Reject'}. $${rate.toFixed(2)} per mile. ${plan}`;
+
+      if (accept) {
+        logs.unshift({ ts: new Date().toLocaleTimeString(), pay, miles, mins, fuel, net, notes });
+        localStorage.setItem(KEY, JSON.stringify(logs));
+        render();
+      }
+    }
+
+    function speak() {
+      if (!lastSpeech || !('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(lastSpeech));
+    }
+
+    function render() {
+      const gross = logs.reduce((s,r)=>s+r.pay,0);
+      const fuel = logs.reduce((s,r)=>s+r.fuel,0);
+      const net = gross - fuel;
+      const hrs = logs.reduce((s,r)=>s+(r.mins/60),0);
+      const avgHr = hrs > 0 ? net / hrs : 0;
+      document.getElementById('kpis').textContent =
+        `Runs: ${logs.length} | Gross: $${gross.toFixed(2)} | Fuel: $${fuel.toFixed(2)} | Net: $${net.toFixed(2)} | Avg $/hr: $${avgHr.toFixed(2)}`;
+      document.getElementById('history').innerHTML = logs.map(r =>
+        `<div class="row"><b>${r.ts}</b> · $${r.pay.toFixed(2)} / ${r.miles.toFixed(1)} mi · Net $${r.net.toFixed(2)} · ${r.notes || 'No notes'}</div>`
+      ).join('');
+    }
+
+    function exportCsv() {
+      const rows = ['time,pay,miles,mins,fuel,net,notes', ...logs.map(r =>
+        `${r.ts},${r.pay},${r.miles},${r.mins},${r.fuel.toFixed(2)},${r.net.toFixed(2)},"${(r.notes||'').replace(/"/g,'""')}"`
+      )];
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'drivzme-ledger.csv';
+      a.click();
+    }
+
+    render();
+  </script>
+</body>
+</html>
