@@ -15,7 +15,7 @@
     :root { --bg:#0d1015; --panel:#151a22; --line:#2a3342; --txt:#eef2f7; --muted:#9aa7b8; --acc:#22c55e; --warn:#f59e0b; --rej:#ef4444; --btn:#2563eb; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); padding:14px; }
     .wrap { max-width:680px; margin:0 auto; display:grid; gap:12px; }
-    .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; position:relative; }
     h1,h2,h3 { margin:0 0 8px; font-size:16px; }
     .muted { color:var(--muted); font-size:13px; line-height:1.4; }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -24,7 +24,7 @@
     button,.cta-link { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; width:100%; box-sizing:border-box; border-radius:8px; background:var(--btn); color:var(--txt); border:none; padding:10px; font-size:14px; font-weight:700; cursor:pointer; }
     button.sec { background:#232b38; border:1px solid var(--line); }
     button.acc,.cta-link.acc { background:#16a34a; color:#fff; }
-    button:disabled { opacity:0.45; cursor:not-allowed; }
+    button:disabled { opacity:0.55; cursor:not-allowed; }
     .verdict { font-size:22px; font-weight:900; letter-spacing:.03em; margin-top:8px; }
     .accept { color:var(--acc); } .borderline { color:var(--warn); } .reject { color:var(--rej); }
     .log { max-height:220px; overflow:auto; font-size:12px; display:grid; gap:6px; margin-top:8px; }
@@ -33,130 +33,90 @@
     .box { border:1px solid var(--line); border-radius:10px; padding:10px; background:#0d1015; margin-top:10px; }
     .box ul { margin:6px 0 0 18px; padding:0; font-size:13px; line-height:1.45; }
     .banner { border:1px solid #2563eb; background:#111b2e; border-radius:10px; padding:12px; margin-bottom:10px; display:grid; gap:8px; }
-    .preview-card { border:1px solid #2a3342; border-radius:12px; padding:12px; background:#0b0e13; position:relative; overflow:hidden; margin-bottom:12px; }
-    .preview-tag { display:inline-block; font-size:10px; font-weight:800; letter-spacing:.06em; color:#f59e0b; background:rgba(245,158,11,.14); border:1px solid rgba(245,158,11,.35); padding:2px 7px; border-radius:999px; margin-bottom:8px; }
-    .preview-row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
-    .preview-pill { background:#151a22; border:1px solid #2a3342; border-radius:8px; padding:6px 8px; font-size:12px; color:#eef2f7; text-align:center; }
-    .preview-blur { filter:blur(1.2px); opacity:0.8; user-select:none; pointer-events:none; margin-top:8px; border-top:1px dashed #2a3342; padding-top:8px; }
-    .preview-kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; }
+    .preview-zone.is-preview .preview-body { opacity:0.96; }
+    .preview-zone.is-preview input,
+    .preview-zone.is-preview textarea,
+    .preview-zone.is-preview select,
+    .preview-zone.is-preview button { cursor:not-allowed; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- PAYWALL GATE (shown when not subscribed) -->
-    <div id="paywallCard" class="card">
-      <div class="badge">DRIVZME v1.5 · MR. WOLF COPILOT</div>
-      <h2>Unlock Mr. Wolf Dispatch</h2>
-      <div class="muted" style="margin-bottom:10px">
-        Instant offer verdict, fuel &amp; deadhead math, OCR screenshot capture, Mr. Wolf voice readouts, and CSV ledger export. Start your 7-day free trial ($14/mo after) to unlock the app.
+    <div id="onboardModal" class="card" style="display:none">
+      <div class="badge">MR. WOLF BRIEFING · FIRST RUN</div>
+      <h2>Calibrate Your Seat Before Rolling</h2>
+      <div class="muted" style="margin-bottom:8px">No fluff—just your floor, fuel math, and staging zone so every call matches how you actually run.</div>
+      <div class="grid3">
+        <input id="obFloor" type="number" step="0.1" placeholder="Floor $/mi" />
+        <input id="obMinGross" type="number" step="0.5" placeholder="Min ticket ($)" />
+        <input id="obMpg" type="number" step="0.1" placeholder="MPG" />
       </div>
-
-      <!-- LIVE READ-ONLY PREVIEW OF WHAT IT LOOKS LIKE -->
-      <div class="preview-card">
-        <div class="preview-tag">SAMPLE PREVIEW · READ-ONLY</div>
-        <div class="preview-row">
-          <div>
-            <div style="font-size:12px;color:var(--muted)">Example Offer · ShopRite / Rt 10</div>
-            <div style="font-size:15px;font-weight:700">$22.50 · 4.2 mi loaded · 1.1 mi deadhead</div>
-          </div>
-          <div class="verdict accept" style="margin:0;font-size:20px">ACCEPT.</div>
-        </div>
-        <div class="preview-kpis">
-          <div class="preview-pill"><div class="muted" style="font-size:11px">Loaded $/mi</div><b>$5.36/mi</b></div>
-          <div class="preview-pill"><div class="muted" style="font-size:11px">Est. Fuel</div><b>$0.78</b></div>
-          <div class="preview-pill"><div class="muted" style="font-size:11px">Net $/hr</div><b>$52.13/hr</b></div>
-        </div>
-        <div class="preview-blur">
-          <div style="font-size:12px;color:var(--txt)"><b>Mr. Wolf Execution:</b> Hit Accept. Lock the $22.50 ticket before another driver grabs it. In-and-out, hit self-checkout, stage near Route 10 after drop.</div>
-          <div class="muted" style="font-size:11px;margin-top:4px">Runs: 4 | Gross: $88.00 | Fuel: $3.90 | Net: $84.10 | Export CSV ready</div>
-        </div>
+      <div class="grid2" style="margin-top:8px">
+        <input id="obPin" type="text" placeholder="Pin / Staging" />
+        <input id="obRig" type="text" placeholder="Vehicle / rig" />
       </div>
-
-      <div class="box" style="margin-top:0;margin-bottom:12px">
-        <ul style="margin-left:16px">
-          <li>Deterministic ACCEPT / BORDERLINE / REJECT calls</li>
-          <li>Loaded &amp; deadhead $/mi + net $/hr calculation</li>
-          <li>iPhone OCR paste &amp; spoken Mr. Wolf briefings</li>
-          <li>Live reconciliation &amp; CSV export</li>
-        </ul>
-      </div>
-      <a id="payLink" class="cta-link acc" href="https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01" target="_blank" rel="noopener noreferrer">
-        Start 7-Day Free Trial · $14/mo
-      </a>
-      <div class="muted" style="margin-top:10px;text-align:center">
-        Already completed checkout? Make sure you returned via the Stripe redirect link with your session ID.
+      <div class="grid2" style="margin-top:10px">
+        <button class="acc" type="button" onclick="saveOnboarding()">Lock In &amp; Roll</button>
+        <button class="sec" type="button" onclick="dismissOnboarding()">Skip for Now</button>
       </div>
     </div>
 
-    <!-- APP CONTENT (locked/hidden until checkout session verified) -->
-    <div id="appContent" style="display:none">
-      <div id="onboardModal" class="card" style="display:none">
-        <div class="badge">MR. WOLF BRIEFING · FIRST RUN</div>
-        <h2>Calibrate Your Seat Before Rolling</h2>
-        <div class="muted" style="margin-bottom:8px">Enter your own floor, fuel math, vehicle, and staging zone so every call matches how you actually run.</div>
-        <div class="grid3">
-          <input id="obFloor" type="number" step="0.1" placeholder="Enter your floor ($/mi)" />
-          <input id="obMinGross" type="number" step="0.5" placeholder="Enter min ticket ($)" />
-          <input id="obMpg" type="number" step="0.1" placeholder="Enter vehicle MPG" />
-        </div>
-        <div class="grid2" style="margin-top:8px">
-          <input id="obPin" type="text" placeholder="Enter your starting zone / pin" />
-          <input id="obRig" type="text" placeholder="Enter your vehicle / rig" />
-        </div>
-        <div class="grid2" style="margin-top:10px">
-          <button class="acc" type="button" onclick="saveOnboarding()">Lock In &amp; Roll</button>
-          <button class="sec" type="button" onclick="dismissOnboarding()">Skip for Now</button>
+    <div class="card">
+      <div class="badge">DRIVZME v1.5 · MR. WOLF COPILOT</div>
+      <div class="banner">
+        <div id="gate" class="muted" style="color:var(--txt)">Status: Trial / Local Preview · Start your trial to enable controls.</div>
+        <a id="payLink" class="cta-link acc" href="https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01" target="_blank" rel="noopener noreferrer">
+          Start 7-Day Free Trial · $14/mo
+        </a>
+      </div>
+      <div class="preview-zone is-preview" data-gate-zone="1">
+        <div class="preview-body">
+          <div class="grid3" style="margin-top:8px">
+            <input id="floor" type="number" step="0.1" value="" placeholder="Floor $/mi" title="Soft floor $/mi" />
+            <input id="mpg" type="number" step="0.1" value="" placeholder="MPG" title="Vehicle MPG" />
+            <input id="gas" type="number" step="0.01" value="" placeholder="Gas $/gal" title="Gas $/gal" />
+          </div>
+          <div class="grid2" style="margin-top:8px">
+            <input id="pinZone" type="text" value="" placeholder="Current pin" />
+            <input id="rigName" type="text" value="" placeholder="Vehicle / rig" />
+          </div>
+          <div class="grid2" style="margin-top:8px">
+            <label class="muted" style="display:flex;gap:8px;align-items:center">
+              <input id="storm" type="checkbox" style="width:auto" /> Severe weather (+$0.50/mi)
+            </label>
+            <label class="muted" style="display:flex;gap:8px;align-items:center">
+              <input id="alcohol" type="checkbox" style="width:auto" /> Alcohol / ID check
+            </label>
+          </div>
         </div>
       </div>
+    </div>
 
-      <div class="card">
-        <div class="badge">DRIVZME v1.5 · MR. WOLF COPILOT</div>
-        <div class="banner">
-          <div id="gate" class="muted" style="color:var(--txt)">Status: Active Trial · Enter your details below to calibrate.</div>
-        </div>
-        <div class="grid3" style="margin-top:8px">
-          <input id="floor" type="number" step="0.1" value="" placeholder="Your floor ($/mi)" title="Soft floor $/mi" />
-          <input id="mpg" type="number" step="0.1" value="" placeholder="Your vehicle MPG" title="Vehicle MPG" />
-          <input id="gas" type="number" step="0.01" value="" placeholder="Local gas ($/gal)" title="Gas $/gal" />
-        </div>
-        <div class="grid2" style="margin-top:8px">
-          <input id="pinZone" type="text" value="" placeholder="Enter your current pin / zone" />
-          <input id="rigName" type="text" value="" placeholder="Enter your vehicle / rig" />
-        </div>
-        <div class="grid2" style="margin-top:8px">
-          <label class="muted" style="display:flex;gap:8px;align-items:center">
-            <input id="storm" type="checkbox" style="width:auto" /> Severe weather (+$0.50/mi)
-          </label>
-          <label class="muted" style="display:flex;gap:8px;align-items:center">
-            <input id="alcohol" type="checkbox" style="width:auto" /> Alcohol / ID check
-          </label>
-        </div>
-      </div>
-
-      <div class="card">
+    <div class="card preview-zone is-preview" data-gate-zone="1">
+      <div class="preview-body">
         <h2>1. Capture Offer Screenshot or Enter Numbers</h2>
         <div class="grid2" style="margin-bottom:8px">
           <button class="sec" type="button" onclick="pasteScreenshot()">Paste Screenshot</button>
           <input id="imgInput" type="file" accept="image/*" />
         </div>
-        <div id="ocrStatus" class="muted">Drop a screenshot or enter the offer details below—I'll call it straight.</div>
+        <div id="ocrStatus" class="muted">Drop a screenshot or punch the ticket—I'll call it straight.</div>
         <div class="grid3" style="margin-top:8px">
-          <input id="pay" type="number" step="0.01" placeholder="Enter total pay ($)" />
-          <input id="batchPay" type="number" step="0.01" placeholder="Enter batch pay ($)" />
-          <input id="tipPay" type="number" step="0.01" placeholder="Enter tip ($)" />
+          <input id="pay" type="number" step="0.01" placeholder="Total pay ($)" />
+          <input id="batchPay" type="number" step="0.01" placeholder="Batch pay ($)" />
+          <input id="tipPay" type="number" step="0.01" placeholder="Tip ($)" />
         </div>
         <div class="grid3" style="margin-top:8px">
-          <input id="miles" type="number" step="0.1" placeholder="Enter loaded miles" />
-          <input id="mins" type="number" step="1" value="" placeholder="Enter est. minutes" />
-          <input id="returnMi" type="number" step="0.1" value="" placeholder="Enter deadhead miles" />
+          <input id="miles" type="number" step="0.1" placeholder="Loaded mi" />
+          <input id="mins" type="number" step="1" value="" placeholder="Est mins" />
+          <input id="returnMi" type="number" step="0.1" value="" placeholder="Deadhead / return mi" />
         </div>
         <div class="grid3" style="margin-top:8px">
-          <input id="minGross" type="number" step="0.5" value="" placeholder="Enter local min ($)" />
-          <input id="itemsCount" type="text" placeholder="Enter items / units" />
-          <input id="pts" type="text" placeholder="Enter pts / boost (if any)" />
+          <input id="minGross" type="number" step="0.5" value="" placeholder="Local min ($)" />
+          <input id="itemsCount" type="text" placeholder="Items / units" />
+          <input id="pts" type="text" placeholder="Pts / boost" />
         </div>
-        <input id="storeRoute" type="text" placeholder="Enter store &amp; dropoff corridor" style="margin-top:8px" />
-        <textarea id="items" rows="2" placeholder="Enter any extra notes (heavy items, gate code, replacements)..." style="margin-top:8px"></textarea>
+        <input id="storeRoute" type="text" placeholder="Store &amp; corridor" style="margin-top:8px" />
+        <textarea id="items" rows="2" placeholder="Extra notes (heavy, replacement risk, gate code)..." style="margin-top:8px"></textarea>
         <div class="grid3" style="margin-top:8px">
           <button type="button" onclick="runVerdict()">Verdict</button>
           <button class="sec" type="button" onclick="speak()">Speaker</button>
@@ -170,8 +130,10 @@
         <div id="plan" class="muted" style="margin-top:6px"></div>
         <div id="briefing" class="box" style="display:none"></div>
       </div>
+    </div>
 
-      <div class="card">
+    <div class="card preview-zone is-preview" data-gate-zone="1">
+      <div class="preview-body">
         <h2>2. Live Reconciliation &amp; History</h2>
         <div id="kpis" class="muted">Runs: 0 | Gross: $0.00 | Fuel: $0.00 | Net: $0.00 | Avg $/hr: $0.00</div>
         <div id="history" class="log"></div>
@@ -204,15 +166,26 @@
       return Boolean(localStorage.getItem(SESSION_KEY));
     }
 
-    function applyGate() {
-      const unlocked = isUnlocked();
-      document.getElementById('paywallCard').style.display = unlocked ? 'none' : 'block';
-      document.getElementById('appContent').style.display = unlocked ? 'block' : 'none';
+    function setGateState(unlocked) {
+      document.querySelectorAll('[data-gate-zone]').forEach(zone => {
+        zone.classList.toggle('is-preview', !unlocked);
+        zone.querySelectorAll('input,textarea,select,button').forEach(el => {
+          if (el.id === 'logBtn') {
+            el.disabled = !unlocked || !pendingRun;
+          } else if (el.id === 'undoBtn') {
+            el.disabled = !unlocked || logs.length === 0;
+          } else {
+            el.disabled = !unlocked;
+          }
+        });
+      });
       if (unlocked) {
         const sid = localStorage.getItem(SESSION_KEY) || '';
         document.getElementById('gate').textContent = `Status: Active Trial (${sid.slice(0, 12)}...) · Locked to your floor & fuel math.`;
         loadPrefs();
         render();
+      } else {
+        document.getElementById('gate').textContent = 'Status: Trial / Local Preview · Start your trial to enable controls.';
       }
     }
 
@@ -272,6 +245,7 @@
     }
 
     async function parseImage(file) {
+      if (!isUnlocked()) return;
       const status = document.getElementById('ocrStatus');
       status.textContent = 'Reading screenshot...';
       const { data } = await Tesseract.recognize(file, 'eng');
@@ -286,6 +260,7 @@
     }
 
     async function pasteScreenshot() {
+      if (!isUnlocked()) return;
       const status = document.getElementById('ocrStatus');
       try {
         if (!navigator.clipboard?.read) throw new Error('no-clipboard');
@@ -314,6 +289,7 @@
     });
 
     function runVerdict() {
+      if (!isUnlocked()) return;
       savePrefs();
       const rawPay = parseFloat(document.getElementById('pay').value);
       const batch = parseFloat(document.getElementById('batchPay').value);
@@ -355,7 +331,7 @@
       vEl.textContent = `${state}.`;
 
       const boosted = /boost/i.test(ptsText) || /boost/i.test(notes) || (!Number.isNaN(batch) && batch >= pay * 0.75 && pay >= 15);
-      const summary = `${boosted ? 'Boosted ' : ''}$${pay.toFixed(2)} ${itemsText || 'run'} ($${rate.toFixed(2)}/mi loaded)—compared against your $${floor.toFixed(2)}+/mi floor and $${minGross.toFixed(2)} local minimum${retMi > 0 ? ` after ${retMi.toFixed(1)} mi deadhead from ${pinZone}` : ` from ${pinZone}`} in ${rigName}.`;
+      const summary = `${boosted ? 'Boosted ' : ''}$${pay.toFixed(2)} ${itemsText || 'run'} ($${rate.toFixed(2)}/mi loaded)—clears your $${floor.toFixed(2)}+/mi floor and $${minGross.toFixed(2)} local minimum${retMi > 0 ? ` even after ${retMi.toFixed(1)} mi deadhead from ${pinZone}` : ` from ${pinZone}`} in ${rigName}.`;
 
       const breakdownBits = [
         `${route} · $${pay.toFixed(2)}${!Number.isNaN(batch) || !Number.isNaN(tip) ? ` ($${(batch||0).toFixed(2)} batch + $${(tip||0).toFixed(2)} tip)` : ''}`,
@@ -404,7 +380,7 @@
     }
 
     function logCurrentRun() {
-      if (!pendingRun) return;
+      if (!isUnlocked() || !pendingRun) return;
       logs.unshift({ ts: new Date().toLocaleTimeString(), ...pendingRun });
       localStorage.setItem(KEY, JSON.stringify(logs));
       pendingRun = null;
@@ -414,14 +390,14 @@
     }
 
     function undoLastRun() {
-      if (!logs.length) return;
+      if (!isUnlocked() || !logs.length) return;
       logs.shift();
       localStorage.setItem(KEY, JSON.stringify(logs));
       render();
     }
 
     function speak() {
-      if (!lastSpeech || !('speechSynthesis' in window)) return;
+      if (!isUnlocked() || !lastSpeech || !('speechSynthesis' in window)) return;
       speechSynthesis.cancel();
       speechSynthesis.speak(new SpeechSynthesisUtterance(lastSpeech));
     }
@@ -441,6 +417,7 @@
     }
 
     function exportCsv() {
+      if (!isUnlocked()) return;
       const rows = ['time,pay,miles,mins,fuel,net,notes', ...logs.map(r =>
         `${r.ts},${r.pay},${r.miles},${r.mins},${r.fuel.toFixed(2)},${r.net.toFixed(2)},"${(r.notes||'').replace(/"/g,'""')}"`
       )];
@@ -451,7 +428,7 @@
       a.click();
     }
 
-    applyGate();
+    setGateState(isUnlocked());
   </script>
 </body>
 </html>
