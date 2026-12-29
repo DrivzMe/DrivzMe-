@@ -31,13 +31,19 @@
     .row { border:1px solid var(--line); border-radius:8px; padding:8px; background:#0d1015; }
     .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#1e293b; margin-bottom:6px; }
     .box { border:1px solid var(--line); border-radius:10px; padding:10px; background:#0d1015; margin-top:10px; }
-    .box ul { margin:6px 0 0 18px; padding:0; font-size:13px; line-height:1.45; }
+    .box ul,.box ol { margin:6px 0 0 18px; padding:0; font-size:13px; line-height:1.45; }
     .banner { border:1px solid #2563eb; background:#111b2e; border-radius:10px; padding:12px; margin-bottom:10px; display:grid; gap:8px; }
-    .preview-zone.is-preview .preview-body { opacity:0.96; }
+    .preview-zone.is-preview .preview-body { opacity:0.14; filter:blur(16px) contrast(0.8); user-select:none; pointer-events:none; }
+    .preview-zone.is-preview::after { content:"TRIAL LOCKED · Start your 7-day free trial above to unlock."; position:absolute; inset:6px; display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; font-weight:700; font-size:13px; color:var(--txt); background:rgba(13,16,21,0.86); backdrop-filter:blur(6px); border:1px dashed var(--line); border-radius:10px; pointer-events:none; }
     .preview-zone.is-preview input,
     .preview-zone.is-preview textarea,
     .preview-zone.is-preview select,
     .preview-zone.is-preview button { cursor:not-allowed; }
+    .guide-list { margin:8px 0 0 18px; padding:0; font-size:13px; line-height:1.5; color:var(--txt); }
+    .guide-list li { margin-bottom:6px; }
+    .pill-note { font-size:12px; color:var(--muted); margin-top:8px; }
+    .workflow-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    @media (max-width:540px) { .workflow-grid { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -65,11 +71,9 @@
       <div class="badge">DRIVZME v1.5 · MR. WOLF COPILOT</div>
       <div class="banner">
         <div id="gate" class="muted" style="color:var(--txt)">Status: Trial / Local Preview · Start your trial to enable controls.</div>
-        <a id="payLink" class="cta-link acc" href="https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01" target="_blank" rel="noopener noreferrer">
-          Start 7-Day Free Trial · $14/mo
-        </a>
+        <a id="payLink" class="cta-link acc" href="https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01" target="_blank" rel="noopener noreferrer">Start 7-Day Free Trial · $14/mo</a>
       </div>
-      <div class="preview-zone is-preview" data-gate-zone="1">
+      <div class="preview-zone">
         <div class="preview-body">
           <div class="grid3" style="margin-top:8px">
             <input id="floor" type="number" step="0.1" value="" placeholder="Floor $/mi" title="Soft floor $/mi" />
@@ -92,8 +96,7 @@
       </div>
     </div>
 
-    <div class="card preview-zone is-preview" data-gate-zone="1">
-      <div class="preview-body">
+    <div class="card">
         <h2>1. Capture Offer Screenshot or Enter Numbers</h2>
         <div class="grid2" style="margin-bottom:8px">
           <button class="sec" type="button" onclick="pasteScreenshot()">Paste Screenshot</button>
@@ -120,7 +123,7 @@
         <div class="grid3" style="margin-top:8px">
           <button type="button" onclick="runVerdict()">Verdict</button>
           <button class="sec" type="button" onclick="speak()">Speaker</button>
-          <button class="sec" type="button" onclick="exportCsv()">Export CSV</button>
+          <button class="sec" type="button" onclick="exportCsv()">Export CSV (spreadsheet)</button>
         </div>
         <div class="grid2" style="margin-top:8px">
           <button id="logBtn" class="acc" type="button" onclick="logCurrentRun()" disabled>Log Accepted Run</button>
@@ -132,12 +135,100 @@
       </div>
     </div>
 
-    <div class="card preview-zone is-preview" data-gate-zone="1">
-      <div class="preview-body">
+    <div class="card">
+      <div>
         <h2>2. Live Reconciliation &amp; History</h2>
         <div id="kpis" class="muted">Runs: 0 | Gross: $0.00 | Fuel: $0.00 | Net: $0.00 | Avg $/hr: $0.00</div>
         <div id="history" class="log"></div>
       </div>
+    </div>
+
+    <div class="card">
+      <div>
+      <div class="badge">SETUP, SHORTCUT &amp; SPEED PLAYBOOK</div>
+      <h2>How to Set Up &amp; Use DrivzMe Most Efficiently</h2>
+      <div class="grid2" style="margin-bottom:8px">
+        <button id="shortcutBtn" class="acc" type="button" onclick="openShortcutGuide()">Shortcut Button · Add to Home</button>
+        <button class="sec" type="button" onclick="copyAppUrl()">Copy App Link</button>
+      </div>
+      <div id="shortcutStatus" class="muted" style="margin-bottom:6px">
+        Launch from your Home Screen shortcut so you can go from offer screen to verdict in seconds.
+      </div>
+      <ol class="guide-list">
+        <li><b>Unlock Once:</b> Tap <b>Start 7-Day Free Trial · $14/mo</b>, finish Stripe checkout, and return via the redirect URL so controls enable.</li>
+        <li><b>Pin the Shortcut Button:</b> Tap <b>Shortcut Button · Add to Home</b> above (iOS Safari: <b>Share → Add to Home Screen</b>; Android Chrome: <b>⋮ → Add to Home screen / Install app</b>) and move it to your dock.</li>
+        <li><b>Calibrate Before Shift:</b> Fill your floor $/mi, MPG, gas $/gal, staging pin, and rig once—they save locally. Flip <b>Severe weather</b> during storms.</li>
+        <li><b>Sub-10-Second Offer Loop:</b> Screenshot the ticket → switch to the shortcut → tap <b>Paste Screenshot</b> (or enter pay, loaded mi, deadhead, and est mins) → tap <b>Verdict</b>.</li>
+        <li><b>Hands-Free &amp; Clean Ledger:</b> Tap <b>Speaker</b> while rolling, tap <b>Log Accepted Run</b> only on batches you win, and <b>Export CSV (spreadsheet ledger)</b> at shift end.</li>
+      </ol>
+
+      <div class="box preview-zone is-preview" data-gate-zone="1">
+        <div class="preview-body">
+        <b>Action Button / Shortcut Button Setup (Full Step-by-Step)</b>
+        <div class="muted" style="margin-top:4px">
+          Goal: <b>Single touch</b> takes a screenshot &amp; copies it · <b>Double tap</b> toggles to your gig app · <b>Long hold</b> opens DrivzMe.
+        </div>
+        <ol class="guide-list" style="margin-top:6px">
+          <li><b>Step 1 — Build the 3 Shortcuts in Apple Shortcuts (iPhone Action Button / AssistiveTouch):</b>
+            <ul>
+              <li><b>Shot + Copy:</b> Create <em>Take Screenshot</em> → add <em>Copy to Clipboard</em> (name it <code>WolfShot</code>).</li>
+              <li><b>Toggle Gig App:</b> Create <em>Open App</em> → pick your gig app (Instacart Shopper, DoorDash Dasher, Uber Driver, etc.; name it <code>GigToggle</code>).</li>
+              <li><b>Open DrivzMe:</b> Create <em>Open URLs</em> → paste your DrivzMe link (name it <code>DrivzMeOpen</code>).</li>
+            </ul>
+          </li>
+          <li><b>Step 2 — Map Single Touch (Screenshot &amp; Copy):</b>
+            <ul>
+              <li>Open <b>Settings → Action Button</b> → swipe to <b>Shortcut</b> → select <code>WolfShot</code>.</li>
+              <li><em>No Action Button?</em> Enable <b>Settings → Accessibility → Touch → AssistiveTouch</b>, set <b>Single-Tap</b> to <code>WolfShot</code>, and park the floating button near your thumb.</li>
+            </ul>
+          </li>
+          <li><b>Step 3 — Map Double Tap (Toggle to Gig App):</b>
+            <ul>
+              <li>In <b>AssistiveTouch</b>, set <b>Double-Tap</b> to <code>GigToggle</code>.</li>
+              <li><em>Alternative (Back Tap):</em> <b>Settings → Accessibility → Touch → Back Tap → Double Tap</b> → <code>GigToggle</code>.</li>
+            </ul>
+          </li>
+          <li><b>Step 4 — Map Long Hold (Open DrivzMe Page):</b>
+            <ul>
+              <li>In <b>AssistiveTouch</b>, set <b>Long Press</b> to <code>DrivzMeOpen</code> (or keep <code>DrivzMeOpen</code> pinned on your Dock/Home Screen for instant hold-to-open).</li>
+            </ul>
+          </li>
+          <li><b>Step 5 — Android Equivalent (Samsung Modes &amp; Routines / Button Mapper):</b>
+            <ul>
+              <li><b>Single press:</b> Screenshot + Copy to clipboard.</li>
+              <li><b>Double press:</b> Open/toggle your gig app.</li>
+              <li><b>Long press:</b> Open your DrivzMe URL.</li>
+            </ul>
+          </li>
+        </ol>
+        </div>
+      </div>
+
+      <div class="workflow-grid">
+        <div class="box" style="margin-top:0">
+          <b>iPhone Shortcut Automation (Fastest)</b>
+          <ul>
+            <li>Pair <code>WolfShot</code> + <code>DrivzMeOpen</code> with Back Tap or AssistiveTouch so your thumbs never hunt menus.</li>
+            <li>After taking an offer screenshot, open DrivzMe and tap <b>Paste Screenshot</b> to run OCR + Verdict.</li>
+          </ul>
+        </div>
+        <div class="box" style="margin-top:0">
+          <b>Accuracy Rules on the Road</b>
+          <ul>
+            <li>Always include <b>Deadhead / return mi</b> when a drop pulls you out of your corridor.</li>
+            <li>Check <b>Alcohol / ID check</b> before calling borderline tickets.</li>
+          </ul>
+        </div>
+      </div>
+      <div id="shortcutPanel" class="box" style="display:none">
+        <b>Quick Shortcut Steps</b>
+        <ul>
+          <li><b>iPhone / iPad (Safari):</b> Tap Share (□↑) → <b>Add to Home Screen</b> → <b>Add</b>.</li>
+          <li><b>Android (Chrome):</b> Tap <b>⋮</b> → <b>Add to Home screen</b> or <b>Install app</b>.</li>
+          <li><b>Desktop (Chrome / Edge):</b> Click the install icon in the address bar or use <b>Copy App Link</b>.</li>
+        </ul>
+      </div>
+      <div class="pill-note">Efficiency rule: Never log rejected or missed batches—keep the CSV (spreadsheet ledger) strictly to completed runs.</div>
     </div>
   </div>
 
@@ -147,15 +238,72 @@
     const PREF_KEY = 'drivzme_v1_prefs';
     const ONBOARD_KEY = 'drivzme_onboarded';
     const SESSION_KEY = 'drivzme_pending_session';
+    const FORCE_UNLOCKED = false;
 
     let logs = JSON.parse(localStorage.getItem(KEY) || '[]');
     let lastSpeech = '';
     let pendingRun = null;
+    let deferredInstallPrompt = null;
 
     const payLinkEl = document.getElementById('payLink');
     if (payLinkEl) payLinkEl.href = STRIPE_URL;
 
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('shortcutBtn');
+      if (btn) btn.textContent = 'Shortcut Button · Install App';
+    });
+
+    async function openShortcutGuide() {
+      const panel = document.getElementById('shortcutPanel');
+      const status = document.getElementById('shortcutStatus');
+      panel.style.display = 'block';
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          status.textContent = choice.outcome === 'accepted'
+            ? 'Shortcut added to your Home Screen.'
+            : 'Install dismissed—use the steps below anytime.';
+          return;
+        } catch {}
+      }
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      status.textContent = isIOS
+        ? 'On iPhone/iPad: tap Safari Share (□↑) → Add to Home Screen.'
+        : 'Steps shown below—use your browser menu to add the shortcut.';
+    }
+
+    async function copyAppUrl() {
+      const status = document.getElementById('shortcutStatus');
+      const url = location.href.split('?')[0];
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = `Copied link: ${url}`;
+      } catch {
+        status.textContent = `App link: ${url}`;
+      }
+    }
+
+    function resetTestStorage() {
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(PREF_KEY);
+      localStorage.removeItem(ONBOARD_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      logs = [];
+      pendingRun = null;
+      document.getElementById('logBtn').disabled = true;
+      document.getElementById('verdict').textContent = '';
+      document.getElementById('plan').textContent = '';
+      document.getElementById('briefing').style.display = 'none';
+      render();
+      document.getElementById('gate').textContent = 'Status: Unlocked Test Build · Local test data cleared.';
+    }
+
     function isUnlocked() {
+      if (FORCE_UNLOCKED) return true;
       const params = new URLSearchParams(location.search);
       const urlSession = params.get('session_id');
       if (urlSession) {
@@ -171,17 +319,21 @@
         zone.classList.toggle('is-preview', !unlocked);
         zone.querySelectorAll('input,textarea,select,button').forEach(el => {
           if (el.id === 'logBtn') {
-            el.disabled = !unlocked || !pendingRun;
+            el.disabled = !pendingRun;
           } else if (el.id === 'undoBtn') {
-            el.disabled = !unlocked || logs.length === 0;
+            el.disabled = logs.length === 0;
           } else {
-            el.disabled = !unlocked;
+            el.disabled = false;
           }
         });
       });
       if (unlocked) {
-        const sid = localStorage.getItem(SESSION_KEY) || '';
-        document.getElementById('gate').textContent = `Status: Active Trial (${sid.slice(0, 12)}...) · Locked to your floor & fuel math.`;
+        if (FORCE_UNLOCKED) {
+          document.getElementById('gate').textContent = 'Status: Unlocked Test Build · All controls active for testing.';
+        } else {
+          const sid = localStorage.getItem(SESSION_KEY) || '';
+          document.getElementById('gate').textContent = `Status: Active Trial (${sid.slice(0, 12)}...) · Locked to your floor & fuel math.`;
+        }
         loadPrefs();
         render();
       } else {
@@ -197,7 +349,7 @@
       if (p.minGross) document.getElementById('minGross').value = p.minGross;
       if (p.pinZone) document.getElementById('pinZone').value = p.pinZone;
       if (p.rigName) document.getElementById('rigName').value = p.rigName;
-      if (!localStorage.getItem(ONBOARD_KEY)) {
+      if (!FORCE_UNLOCKED && !localStorage.getItem(ONBOARD_KEY)) {
         document.getElementById('obFloor').value = document.getElementById('floor').value;
         document.getElementById('obMinGross').value = document.getElementById('minGross').value;
         document.getElementById('obMpg').value = document.getElementById('mpg').value;
@@ -245,7 +397,7 @@
     }
 
     async function parseImage(file) {
-      if (!isUnlocked()) return;
+      // unlocked for top/app testing
       const status = document.getElementById('ocrStatus');
       status.textContent = 'Reading screenshot...';
       const { data } = await Tesseract.recognize(file, 'eng');
@@ -260,7 +412,7 @@
     }
 
     async function pasteScreenshot() {
-      if (!isUnlocked()) return;
+      // unlocked for top/app testing
       const status = document.getElementById('ocrStatus');
       try {
         if (!navigator.clipboard?.read) throw new Error('no-clipboard');
@@ -283,13 +435,13 @@
       if (e.target.files?.[0]) parseImage(e.target.files[0]);
     });
     window.addEventListener('paste', e => {
-      if (!isUnlocked()) return;
+      // unlocked for top/app testing
       const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
       if (item) parseImage(item.getAsFile());
     });
 
     function runVerdict() {
-      if (!isUnlocked()) return;
+      // unlocked for top/app testing
       savePrefs();
       const rawPay = parseFloat(document.getElementById('pay').value);
       const batch = parseFloat(document.getElementById('batchPay').value);
@@ -417,7 +569,7 @@
     }
 
     function exportCsv() {
-      if (!isUnlocked()) return;
+      // unlocked for top/app testing
       const rows = ['time,pay,miles,mins,fuel,net,notes', ...logs.map(r =>
         `${r.ts},${r.pay},${r.miles},${r.mins},${r.fuel.toFixed(2)},${r.net.toFixed(2)},"${(r.notes||'').replace(/"/g,'""')}"`
       )];
