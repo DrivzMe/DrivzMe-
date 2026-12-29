@@ -20,7 +20,7 @@
     .muted { color:var(--muted); font-size:13px; line-height:1.4; }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-    input,textarea,button { width:100%; box-sizing:border-box; border-radius:8px; border:1px solid var(--line); background:#0d1015; color:var(--txt); padding:10px; font-size:14px; }
+    input,textarea,select,button { width:100%; box-sizing:border-box; border-radius:8px; border:1px solid var(--line); background:#0d1015; color:var(--txt); padding:10px; font-size:14px; }
     button { background:var(--btn); border:none; font-weight:700; cursor:pointer; }
     button.sec { background:#232b38; border:1px solid var(--line); }
     button.acc { background:#16a34a; color:#fff; }
@@ -30,17 +30,43 @@
     .log { max-height:220px; overflow:auto; font-size:12px; display:grid; gap:6px; margin-top:8px; }
     .row { border:1px solid var(--line); border-radius:8px; padding:8px; background:#0d1015; }
     .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#1e293b; margin-bottom:6px; }
+    .box { border:1px solid var(--line); border-radius:10px; padding:10px; background:#0d1015; margin-top:10px; }
+    .box ul { margin:6px 0 0 18px; padding:0; font-size:13px; line-height:1.45; }
+    .banner { border:1px solid #2563eb; background:#111b2e; border-radius:10px; padding:12px; margin-bottom:10px; }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <div id="onboardModal" class="card" style="display:none">
+      <div class="badge">MR. WOLF BRIEFING · FIRST RUN</div>
+      <h2>Calibrate Your Seat Before Rolling</h2>
+      <div class="muted" style="margin-bottom:8px">No fluff—just your floor, fuel math, and staging zone so every call matches how you actually run.</div>
+      <div class="grid3">
+        <input id="obFloor" type="number" step="0.1" placeholder="Floor $/mi" />
+        <input id="obMinGross" type="number" step="0.5" placeholder="Min ticket ($)" />
+        <input id="obMpg" type="number" step="0.1" placeholder="MPG" />
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <input id="obPin" type="text" placeholder="Pin / Staging (e.g. Denville / Rt 10)" />
+        <input id="obRig" type="text" placeholder="Rig (e.g. Mercedes)" />
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <button class="acc" type="button" onclick="saveOnboarding()">Lock In &amp; Roll</button>
+        <button class="sec" type="button" onclick="dismissOnboarding()">Skip for Now</button>
+      </div>
+    </div>
+
     <div class="card">
-      <div class="badge">DRIVZME v1.3 · INDEPENDENT COPILOT</div>
-      <div id="gate" class="muted">Status: Trial / Local Preview (Worker entitlement hook ready).</div>
+      <div class="badge">DRIVZME v1.4 · MR. WOLF COPILOT</div>
+      <div id="gate" class="muted">Status: Trial / Local Preview · Locked to your floor &amp; fuel math.</div>
       <div class="grid3" style="margin-top:8px">
         <input id="floor" type="number" step="0.1" value="4.0" title="Soft floor $/mi" />
         <input id="mpg" type="number" step="0.1" value="21.3" title="Vehicle MPG" />
         <input id="gas" type="number" step="0.01" value="3.15" title="Gas $/gal" />
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <input id="pinZone" type="text" value="Denville / Mount Tabor" placeholder="Current pin" />
+        <input id="rigName" type="text" value="Mercedes" placeholder="Vehicle / rig" />
       </div>
       <div class="grid2" style="margin-top:8px">
         <label class="muted" style="display:flex;gap:8px;align-items:center">
@@ -58,17 +84,24 @@
         <button class="sec" type="button" onclick="pasteScreenshot()">Paste Screenshot</button>
         <input id="imgInput" type="file" accept="image/*" />
       </div>
-      <div id="ocrStatus" class="muted">Paste/upload a screenshot or enter pay &amp; miles below.</div>
+      <div id="ocrStatus" class="muted">Drop a screenshot or punch the ticket—I'll call it straight.</div>
       <div class="grid3" style="margin-top:8px">
-        <input id="pay" type="number" step="0.01" placeholder="Pay ($)" />
+        <input id="pay" type="number" step="0.01" placeholder="Total pay ($)" />
+        <input id="batchPay" type="number" step="0.01" placeholder="Batch pay ($)" />
+        <input id="tipPay" type="number" step="0.01" placeholder="Tip ($)" />
+      </div>
+      <div class="grid3" style="margin-top:8px">
         <input id="miles" type="number" step="0.1" placeholder="Loaded mi" />
-        <input id="mins" type="number" step="1" value="30" placeholder="Est mins" />
+        <input id="mins" type="number" step="1" value="25" placeholder="Est mins" />
+        <input id="returnMi" type="number" step="0.1" value="0" placeholder="Deadhead / return mi" />
       </div>
-      <div class="grid2" style="margin-top:8px">
-        <input id="returnMi" type="number" step="0.1" value="0" placeholder="Return deadhead mi" />
-        <input id="minGross" type="number" step="0.5" value="12" placeholder="Min ticket ($)" />
+      <div class="grid3" style="margin-top:8px">
+        <input id="minGross" type="number" step="0.5" value="14" placeholder="Local min ($)" />
+        <input id="itemsCount" type="text" placeholder="Items/units (e.g. 1 item · Tylenol)" />
+        <input id="pts" type="text" placeholder="Pts / boost (e.g. 10pts · Boost)" />
       </div>
-      <textarea id="items" rows="2" placeholder="Store, items/units, notes..." style="margin-top:8px"></textarea>
+      <input id="storeRoute" type="text" placeholder="Store &amp; corridor (e.g. CVS Route 10, Randolph → local drop)" style="margin-top:8px" />
+      <textarea id="items" rows="2" placeholder="Extra notes (heavy, replacement risk, gate code)..." style="margin-top:8px"></textarea>
       <div class="grid3" style="margin-top:8px">
         <button type="button" onclick="runVerdict()">Verdict</button>
         <button class="sec" type="button" onclick="speak()">Speaker</button>
@@ -80,6 +113,7 @@
       </div>
       <div id="verdict" class="verdict"></div>
       <div id="plan" class="muted" style="margin-top:6px"></div>
+      <div id="briefing" class="box" style="display:none"></div>
     </div>
 
     <div class="card">
@@ -91,11 +125,64 @@
 
   <script>
     const KEY = 'drivzme_v1_logs';
+    const PREF_KEY = 'drivzme_v1_prefs';
+    const ONBOARD_KEY = 'drivzme_onboarded';
+
     let logs = JSON.parse(localStorage.getItem(KEY) || '[]');
     let lastSpeech = '';
     let pendingRun = null;
+
     const params = new URLSearchParams(location.search);
     if (params.get('session_id')) localStorage.setItem('drivzme_pending_session', params.get('session_id'));
+
+    function loadPrefs() {
+      const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+      if (p.floor) document.getElementById('floor').value = p.floor;
+      if (p.mpg) document.getElementById('mpg').value = p.mpg;
+      if (p.gas) document.getElementById('gas').value = p.gas;
+      if (p.minGross) document.getElementById('minGross').value = p.minGross;
+      if (p.pinZone) document.getElementById('pinZone').value = p.pinZone;
+      if (p.rigName) document.getElementById('rigName').value = p.rigName;
+      if (!localStorage.getItem(ONBOARD_KEY)) {
+        document.getElementById('obFloor').value = document.getElementById('floor').value;
+        document.getElementById('obMinGross').value = document.getElementById('minGross').value;
+        document.getElementById('obMpg').value = document.getElementById('mpg').value;
+        document.getElementById('obPin').value = document.getElementById('pinZone').value;
+        document.getElementById('obRig').value = document.getElementById('rigName').value;
+        document.getElementById('onboardModal').style.display = 'block';
+      }
+    }
+
+    function savePrefs() {
+      localStorage.setItem(PREF_KEY, JSON.stringify({
+        floor: document.getElementById('floor').value,
+        mpg: document.getElementById('mpg').value,
+        gas: document.getElementById('gas').value,
+        minGross: document.getElementById('minGross').value,
+        pinZone: document.getElementById('pinZone').value,
+        rigName: document.getElementById('rigName').value
+      }));
+    }
+
+    function saveOnboarding() {
+      document.getElementById('floor').value = document.getElementById('obFloor').value || '4.0';
+      document.getElementById('minGross').value = document.getElementById('obMinGross').value || '14';
+      document.getElementById('mpg').value = document.getElementById('obMpg').value || '21.3';
+      document.getElementById('pinZone').value = document.getElementById('obPin').value || 'Denville / Mount Tabor';
+      document.getElementById('rigName').value = document.getElementById('obRig').value || 'Mercedes';
+      savePrefs();
+      localStorage.setItem(ONBOARD_KEY, '1');
+      document.getElementById('onboardModal').style.display = 'none';
+    }
+
+    function dismissOnboarding() {
+      localStorage.setItem(ONBOARD_KEY, '1');
+      document.getElementById('onboardModal').style.display = 'none';
+    }
+
+    ['floor','mpg','gas','minGross','pinZone','rigName'].forEach(id => {
+      document.getElementById(id).addEventListener('change', savePrefs);
+    });
 
     function activeFloor() {
       const base = parseFloat(document.getElementById('floor').value) || 4.0;
@@ -114,7 +201,7 @@
       if (miMatch) document.getElementById('miles').value = miMatch[1];
       if (/wine|liquor|beer|alcohol/i.test(txt)) document.getElementById('alcohol').checked = true;
       document.getElementById('items').value = txt.replace(/\s+/g, ' ').trim().slice(0, 180);
-      status.textContent = 'OCR extracted. Verify numbers and hit Verdict.';
+      status.textContent = 'OCR pulled—check numbers and hit Verdict.';
     }
 
     async function pasteScreenshot() {
@@ -129,9 +216,9 @@
             return parseImage(blob);
           }
         }
-        status.textContent = 'No image on clipboard. Use Choose File or iOS Share Sheet.';
+        status.textContent = 'No image on clipboard. Use file picker or iOS Share Sheet.';
       } catch {
-        status.textContent = 'iOS blocked clipboard read. Opening Photo Library...';
+        status.textContent = 'iOS blocked clipboard read. Opening library...';
         document.getElementById('imgInput').click();
       }
     }
@@ -144,23 +231,26 @@
       if (item) parseImage(item.getAsFile());
     });
 
-    function battlePlan(notes, alcohol) {
-      const heavy = /water|case|pack|fancy feast|heavy|bulk/i.test(notes);
-      const idNote = alcohol ? ' Verify ID before handing off; skip waiting if no answer.' : '';
-      return heavy
-        ? 'Heavy/bulk last on flat cart, stage near trunk, confirm replacements once.' + idNote
-        : 'Dry aisles first, chilled/frozen last, self-checkout under 15 units, text ETA.' + idNote;
-    }
-
     function runVerdict() {
-      const pay = parseFloat(document.getElementById('pay').value) || 0;
+      savePrefs();
+      const rawPay = parseFloat(document.getElementById('pay').value);
+      const batch = parseFloat(document.getElementById('batchPay').value);
+      const tip = parseFloat(document.getElementById('tipPay').value);
+      const pay = !Number.isNaN(rawPay) ? rawPay : ((batch || 0) + (tip || 0));
+
       const miles = Math.max(parseFloat(document.getElementById('miles').value) || 0, 0.1);
       const retMi = Math.max(parseFloat(document.getElementById('returnMi').value) || 0, 0);
-      const minGross = parseFloat(document.getElementById('minGross').value) || 12;
-      const mins = Math.max(parseFloat(document.getElementById('mins').value) || 30, 1);
+      const minGross = parseFloat(document.getElementById('minGross').value) || 14;
+      const mins = Math.max(parseFloat(document.getElementById('mins').value) || 25, 1);
       const mpg = Math.max(parseFloat(document.getElementById('mpg').value) || 21.3, 1);
       const gas = parseFloat(document.getElementById('gas').value) || 3.15;
       const alcohol = document.getElementById('alcohol').checked;
+      const storm = document.getElementById('storm').checked;
+      const pinZone = document.getElementById('pinZone').value.trim() || 'current pin';
+      const rigName = document.getElementById('rigName').value.trim() || 'rig';
+      const route = document.getElementById('storeRoute').value.trim() || 'Local corridor';
+      const itemsText = document.getElementById('itemsCount').value.trim();
+      const ptsText = document.getElementById('pts').value.trim();
       const notes = document.getElementById('items').value.trim();
 
       const totalMi = miles + retMi;
@@ -180,16 +270,54 @@
 
       const vEl = document.getElementById('verdict');
       vEl.className = 'verdict ' + (state === 'ACCEPT' ? 'accept' : state === 'BORDERLINE' ? 'borderline' : 'reject');
-      vEl.textContent = `${state} — $${rate.toFixed(2)}/mi ($${allInRate.toFixed(2)} all-in, Floor $${floor.toFixed(2)})`;
+      vEl.textContent = `${state}.`;
 
-      const plan = state === 'REJECT'
-        ? 'Skip and hold staging seam. Tap Log Accepted Run only if you still took it.'
-        : battlePlan(notes, alcohol);
+      const boosted = /boost/i.test(ptsText) || /boost/i.test(notes) || (!Number.isNaN(batch) && batch >= pay * 0.75 && pay >= 15);
+      const summary = `${boosted ? 'Boosted ' : ''}$${pay.toFixed(2)} ${itemsText || 'run'} ($${rate.toFixed(2)}/mi loaded)—clears your $${floor.toFixed(2)}+/mi floor and $${minGross.toFixed(2)} local minimum${retMi > 0 ? ` even after ${retMi.toFixed(1)} mi deadhead from ${pinZone}` : ` from ${pinZone}`} in the ${rigName}.`;
 
-      document.getElementById('plan').textContent = `${plan} · Est net $${net.toFixed(2)} ($${hr.toFixed(2)}/hr). Not logged yet.`;
-      lastSpeech = `${state}. $${rate.toFixed(2)} per mile. ${plan}`;
+      const breakdownBits = [
+        `${route} · $${pay.toFixed(2)}${!Number.isNaN(batch) || !Number.isNaN(tip) ? ` ($${(batch||0).toFixed(2)} batch + $${(tip||0).toFixed(2)} tip)` : ''}`,
+        `${miles.toFixed(1)} mi loaded${retMi > 0 ? ` + ${retMi.toFixed(1)} deadhead` : ''}`,
+        itemsText || 'Items not specified',
+        ptsText || (storm ? 'Storm boost active' : 'Standard ticket')
+      ];
 
-      pendingRun = { pay, miles: totalMi, mins, fuel, net, notes: `[${state}] ${notes}` };
+      const execLines = state === 'REJECT' ? [
+        `Pass. Leave the $${pay.toFixed(2)} ticket on the board and hold ${pinZone}.`,
+        'Do not burn fuel chasing a sub-floor split.',
+        'Ping when the next window clears.'
+      ] : [
+        `Hit Accept. Lock the $${pay.toFixed(2)} ticket before another driver grabs it.`,
+        alcohol
+          ? `In-and-out: Verify ID before handoff, clear the ${miles.toFixed(1)} mi drop, zero waiting on no-shows.`
+          : `In-and-out: Grab ${itemsText || 'the order'}, hit self-checkout, and clear the ${miles.toFixed(1)} mi drop.`,
+        `Hold corridor: After drop, stage near ${route.split('→')[0].trim()} or glide back toward ${pinZone}. Ping when cleared.`
+      ];
+
+      const briefEl = document.getElementById('briefing');
+      briefEl.style.display = 'block';
+      briefEl.innerHTML = `
+        <div class="muted" style="color:var(--txt)">${summary}</div>
+        <div style="margin-top:8px"><b>Breakdown</b><ul>
+          <li>Offer: ${breakdownBits.join(' · ')}</li>
+          <li>Gross $/mi (Loaded): $${rate.toFixed(2)}/mi ($${allInRate.toFixed(2)} all-in) · Est net $${net.toFixed(2)} ($${hr.toFixed(2)}/hr)</li>
+        </ul></div>
+        <div style="margin-top:8px"><b>Mr. Wolf Execution</b><ul>
+          ${execLines.map(x => `<li>${x}</li>`).join('')}
+        </ul></div>
+      `;
+
+      document.getElementById('plan').textContent = 'Not logged yet—tap Log Accepted Run only if you got the batch.';
+      lastSpeech = `${state}. ${summary} ${execLines[0]} ${execLines[1]}`;
+
+      pendingRun = {
+        pay,
+        miles: totalMi,
+        mins,
+        fuel,
+        net,
+        notes: `[${state}] ${route}${itemsText ? ' · ' + itemsText : ''}${notes ? ' · ' + notes : ''}`
+      };
       document.getElementById('logBtn').disabled = false;
     }
 
@@ -199,7 +327,7 @@
       localStorage.setItem(KEY, JSON.stringify(logs));
       pendingRun = null;
       document.getElementById('logBtn').disabled = true;
-      document.getElementById('plan').textContent = 'Run logged to Live Reconciliation & History.';
+      document.getElementById('plan').textContent = 'Logged. Ping when cleared.';
       render();
     }
 
@@ -241,6 +369,7 @@
       a.click();
     }
 
+    loadPrefs();
     render();
   </script>
 </body>
