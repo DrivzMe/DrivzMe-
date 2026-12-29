@@ -251,7 +251,7 @@
         <div class="trial-status" id="topTrialStatus">
           Status: Trial / Local Preview · Start your trial to enable controls.
         </div>
-        <a class="btn btn-green" id="topTrialBtn" href="https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01" target="_blank" rel="noopener noreferrer">Start 7-Day Free Trial · $14/mo</a>
+        <a class="btn btn-green" id="topTrialBtn" href="https://buy.stripe.com/bJe3cx5096KR76w0jy8ww00" target="_blank" rel="noopener noreferrer">Start 7-Day Free Trial · $14/mo</a>
       </div>
 
       <div class="grid-3">
@@ -350,7 +350,7 @@
         <div class="gate-box">
           <h2 style="margin:0 0 8px;">Setup, Shortcuts &amp; How-To Playbook</h2>
           <div class="muted" id="gateMessage">Locked — start your 7-day free trial above to unlock all setup instructions, shortcut automation steps, and how-to guides.</div>
-          <a class="btn btn-green" id="overlayTrialBtn" href="https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01" target="_blank" rel="noopener noreferrer" style="margin-top:14px;">Start 7-Day Free Trial · $14/mo</a>
+          <a class="btn btn-green" id="overlayTrialBtn" href="https://buy.stripe.com/bJe3cx5096KR76w0jy8ww00" target="_blank" rel="noopener noreferrer" style="margin-top:14px;">Start 7-Day Free Trial · $14/mo</a>
           <div class="muted" id="gateStatus" style="margin-top:10px; font-size:0.82rem;">Checking subscription status…</div>
         </div>
       </div>
@@ -360,6 +360,7 @@
   <script>
     (function () {
       const GATE_API_BASE = "https://drivzme-gate.wmoretti121.workers.dev";
+      const PAYMENT_LINK_URL = "https://buy.stripe.com/bJe3cx5096KR76w0jy8ww00";
       const TOKEN_STORAGE_KEY = "drivzme_gate_token";
 
       const gateEl = document.getElementById("playbookGate");
@@ -367,6 +368,11 @@
       const messageEl = document.getElementById("gateMessage");
       const statusEl = document.getElementById("gateStatus");
       const topStatusEl = document.getElementById("topTrialStatus");
+      const topTrialBtn = document.getElementById("topTrialBtn");
+      const overlayTrialBtn = document.getElementById("overlayTrialBtn");
+
+      if (topTrialBtn) topTrialBtn.href = PAYMENT_LINK_URL;
+      if (overlayTrialBtn) overlayTrialBtn.href = PAYMENT_LINK_URL;
 
       function enforceLock(reason) {
         gateEl.classList.remove("unlocked");
