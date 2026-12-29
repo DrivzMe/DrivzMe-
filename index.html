@@ -162,46 +162,9 @@
         <li><b>Hands-Free &amp; Clean Ledger:</b> Tap <b>Speaker</b> while rolling, tap <b>Log Accepted Run</b> only on batches you win, and <b>Export CSV (spreadsheet ledger)</b> at shift end.</li>
       </ol>
 
-      <div class="box preview-zone is-preview" data-gate-zone="1">
-        <div class="preview-body">
+      <div id="setupGate" class="box">
         <b>Action Button / Shortcut Button Setup (Full Step-by-Step)</b>
-        <div class="muted" style="margin-top:4px">
-          Goal: <b>Single touch</b> takes a screenshot &amp; copies it · <b>Double tap</b> toggles to your gig app · <b>Long hold</b> opens DrivzMe.
-        </div>
-        <ol class="guide-list" style="margin-top:6px">
-          <li><b>Step 1 — Build the 3 Shortcuts in Apple Shortcuts (iPhone Action Button / AssistiveTouch):</b>
-            <ul>
-              <li><b>Shot + Copy:</b> Create <em>Take Screenshot</em> → add <em>Copy to Clipboard</em> (name it <code>WolfShot</code>).</li>
-              <li><b>Toggle Gig App:</b> Create <em>Open App</em> → pick your gig app (Instacart Shopper, DoorDash Dasher, Uber Driver, etc.; name it <code>GigToggle</code>).</li>
-              <li><b>Open DrivzMe:</b> Create <em>Open URLs</em> → paste your DrivzMe link (name it <code>DrivzMeOpen</code>).</li>
-            </ul>
-          </li>
-          <li><b>Step 2 — Map Single Touch (Screenshot &amp; Copy):</b>
-            <ul>
-              <li>Open <b>Settings → Action Button</b> → swipe to <b>Shortcut</b> → select <code>WolfShot</code>.</li>
-              <li><em>No Action Button?</em> Enable <b>Settings → Accessibility → Touch → AssistiveTouch</b>, set <b>Single-Tap</b> to <code>WolfShot</code>, and park the floating button near your thumb.</li>
-            </ul>
-          </li>
-          <li><b>Step 3 — Map Double Tap (Toggle to Gig App):</b>
-            <ul>
-              <li>In <b>AssistiveTouch</b>, set <b>Double-Tap</b> to <code>GigToggle</code>.</li>
-              <li><em>Alternative (Back Tap):</em> <b>Settings → Accessibility → Touch → Back Tap → Double Tap</b> → <code>GigToggle</code>.</li>
-            </ul>
-          </li>
-          <li><b>Step 4 — Map Long Hold (Open DrivzMe Page):</b>
-            <ul>
-              <li>In <b>AssistiveTouch</b>, set <b>Long Press</b> to <code>DrivzMeOpen</code> (or keep <code>DrivzMeOpen</code> pinned on your Dock/Home Screen for instant hold-to-open).</li>
-            </ul>
-          </li>
-          <li><b>Step 5 — Android Equivalent (Samsung Modes &amp; Routines / Button Mapper):</b>
-            <ul>
-              <li><b>Single press:</b> Screenshot + Copy to clipboard.</li>
-              <li><b>Double press:</b> Open/toggle your gig app.</li>
-              <li><b>Long press:</b> Open your DrivzMe URL.</li>
-            </ul>
-          </li>
-        </ol>
-        </div>
+        <div id="setupStatus" class="muted" style="margin-top:4px">Trial locked. Start your 7-day free trial above to unlock.</div>
       </div>
 
       <div class="workflow-grid">
@@ -581,6 +544,69 @@
     }
 
     setGateState(isUnlocked());
+
+    const GATE_API_BASE = "https://drivzme-gate.YOUR_SUBDOMAIN.workers.dev";
+    const ENTITLEMENT_TOKEN_KEY = "drivzme_entitlement_token";
+
+    function renderLockedSetup(msg) {
+      const el = document.getElementById("setupGate");
+      if (!el) return;
+      el.innerHTML = `<b>Action Button / Shortcut Button Setup (Full Step-by-Step)</b><div id="setupStatus" class="muted" style="margin-top:4px">${msg}</div>`;
+    }
+
+    async function loadGatedSetup() {
+      const params = new URLSearchParams(location.search);
+      const sessionId = params.get("session_id");
+      if (sessionId) {
+        history.replaceState({}, document.title, location.pathname);
+        try {
+          const res = await fetch(`${GATE_API_BASE}/api/verify-session`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ session_id: sessionId }),
+          });
+          const data = await res.json();
+          if (res.ok && data.ok && data.token) {
+            localStorage.setItem(ENTITLEMENT_TOKEN_KEY, data.token);
+          } else {
+            localStorage.removeItem(ENTITLEMENT_TOKEN_KEY);
+            renderLockedSetup(data.error || "Trial could not be verified.");
+            return;
+          }
+        } catch {
+          renderLockedSetup("Could not reach verification server.");
+          return;
+        }
+      }
+
+      const token = localStorage.getItem(ENTITLEMENT_TOKEN_KEY);
+      if (!token) {
+        renderLockedSetup("Trial locked. Start your 7-day free trial above to unlock.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${GATE_API_BASE}/api/setup`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) {
+          localStorage.removeItem(ENTITLEMENT_TOKEN_KEY);
+          renderLockedSetup("Trial expired or canceled. Start or renew your trial above.");
+          return;
+        }
+        const data = await res.json();
+        const el = document.getElementById("setupGate");
+        if (el && data.unlocked && data.html) {
+          el.innerHTML = data.html;
+          document.getElementById("gate").textContent = "Status: Active Trial / Verified Subscription.";
+        }
+      } catch {
+        renderLockedSetup("Unable to verify entitlement right now.");
+      }
+    }
+
+    loadGatedSetup();
+
   </script>
 </body>
 </html>
