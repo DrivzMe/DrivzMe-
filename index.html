@@ -21,9 +21,9 @@
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
     input,textarea,select,button { width:100%; box-sizing:border-box; border-radius:8px; border:1px solid var(--line); background:#0d1015; color:var(--txt); padding:10px; font-size:14px; }
-    button { background:var(--btn); border:none; font-weight:700; cursor:pointer; }
+    button,.cta-link { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; width:100%; box-sizing:border-box; border-radius:8px; background:var(--btn); color:var(--txt); border:none; padding:10px; font-size:14px; font-weight:700; cursor:pointer; }
     button.sec { background:#232b38; border:1px solid var(--line); }
-    button.acc { background:#16a34a; color:#fff; }
+    button.acc,.cta-link.acc { background:#16a34a; color:#fff; }
     button:disabled { opacity:0.45; cursor:not-allowed; }
     .verdict { font-size:22px; font-weight:900; letter-spacing:.03em; margin-top:8px; }
     .accept { color:var(--acc); } .borderline { color:var(--warn); } .reject { color:var(--rej); }
@@ -32,7 +32,7 @@
     .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#1e293b; margin-bottom:6px; }
     .box { border:1px solid var(--line); border-radius:10px; padding:10px; background:#0d1015; margin-top:10px; }
     .box ul { margin:6px 0 0 18px; padding:0; font-size:13px; line-height:1.45; }
-    .banner { border:1px solid #2563eb; background:#111b2e; border-radius:10px; padding:12px; margin-bottom:10px; }
+    .banner { border:1px solid #2563eb; background:#111b2e; border-radius:10px; padding:12px; margin-bottom:10px; display:grid; gap:8px; }
   </style>
 </head>
 <body>
@@ -57,8 +57,13 @@
     </div>
 
     <div class="card">
-      <div class="badge">DRIVZME v1.4 · MR. WOLF COPILOT</div>
-      <div id="gate" class="muted">Status: Trial / Local Preview · Locked to your floor &amp; fuel math.</div>
+      <div class="badge">DRIVZME v1.5 · MR. WOLF COPILOT</div>
+      <div class="banner">
+        <div id="gate" class="muted" style="color:var(--txt)">Status: Trial / Local Preview · Locked to your floor &amp; fuel math.</div>
+        <a id="payLink" class="cta-link acc" href="https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01" target="_blank" rel="noopener noreferrer">
+          Start 7-Day Free Trial · $14/mo
+        </a>
+      </div>
       <div class="grid3" style="margin-top:8px">
         <input id="floor" type="number" step="0.1" value="4.0" title="Soft floor $/mi" />
         <input id="mpg" type="number" step="0.1" value="21.3" title="Vehicle MPG" />
@@ -124,6 +129,7 @@
   </div>
 
   <script>
+    const STRIPE_URL = 'https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01';
     const KEY = 'drivzme_v1_logs';
     const PREF_KEY = 'drivzme_v1_prefs';
     const ONBOARD_KEY = 'drivzme_onboarded';
@@ -132,8 +138,17 @@
     let lastSpeech = '';
     let pendingRun = null;
 
+    const payLinkEl = document.getElementById('payLink');
+    if (payLinkEl) payLinkEl.href = STRIPE_URL;
+
     const params = new URLSearchParams(location.search);
-    if (params.get('session_id')) localStorage.setItem('drivzme_pending_session', params.get('session_id'));
+    const sessionId = params.get('session_id');
+    if (sessionId) {
+      localStorage.setItem('drivzme_pending_session', sessionId);
+      document.getElementById('gate').textContent = `Status: Checkout returned (${sessionId.slice(0, 14)}...) · Locked to your floor & fuel math.`;
+    } else if (localStorage.getItem('drivzme_pending_session')) {
+      document.getElementById('gate').textContent = 'Status: Trial / Session Recorded · Locked to your floor & fuel math.';
+    }
 
     function loadPrefs() {
       const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
