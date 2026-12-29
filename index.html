@@ -1,612 +1,479 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#0d1015" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="DrivzMe" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./logo.png" />
-  <title>DrivzMe — Mr. Wolf Dispatch</title>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRIVZME v1.5 · Mr. Wolf Copilot</title>
   <style>
-    :root { --bg:#0d1015; --panel:#151a22; --line:#2a3342; --txt:#eef2f7; --muted:#9aa7b8; --acc:#22c55e; --warn:#f59e0b; --rej:#ef4444; --btn:#2563eb; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); padding:14px; }
-    .wrap { max-width:680px; margin:0 auto; display:grid; gap:12px; }
-    .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; position:relative; }
-    h1,h2,h3 { margin:0 0 8px; font-size:16px; }
-    .muted { color:var(--muted); font-size:13px; line-height:1.4; }
-    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-    input,textarea,select,button { width:100%; box-sizing:border-box; border-radius:8px; border:1px solid var(--line); background:#0d1015; color:var(--txt); padding:10px; font-size:14px; }
-    button,.cta-link { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; width:100%; box-sizing:border-box; border-radius:8px; background:var(--btn); color:var(--txt); border:none; padding:10px; font-size:14px; font-weight:700; cursor:pointer; }
-    button.sec { background:#232b38; border:1px solid var(--line); }
-    button.acc,.cta-link.acc { background:#16a34a; color:#fff; }
-    button:disabled { opacity:0.55; cursor:not-allowed; }
-    .verdict { font-size:22px; font-weight:900; letter-spacing:.03em; margin-top:8px; }
-    .accept { color:var(--acc); } .borderline { color:var(--warn); } .reject { color:var(--rej); }
-    .log { max-height:220px; overflow:auto; font-size:12px; display:grid; gap:6px; margin-top:8px; }
-    .row { border:1px solid var(--line); border-radius:8px; padding:8px; background:#0d1015; }
-    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#1e293b; margin-bottom:6px; }
-    .box { border:1px solid var(--line); border-radius:10px; padding:10px; background:#0d1015; margin-top:10px; }
-    .box ul,.box ol { margin:6px 0 0 18px; padding:0; font-size:13px; line-height:1.45; }
-    .banner { border:1px solid #2563eb; background:#111b2e; border-radius:10px; padding:12px; margin-bottom:10px; display:grid; gap:8px; }
-    .preview-zone.is-preview .preview-body { opacity:0.14; filter:blur(16px) contrast(0.8); user-select:none; pointer-events:none; }
-    .preview-zone.is-preview::after { content:"TRIAL LOCKED · Start your 7-day free trial above to unlock."; position:absolute; inset:6px; display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; font-weight:700; font-size:13px; color:var(--txt); background:rgba(13,16,21,0.86); backdrop-filter:blur(6px); border:1px dashed var(--line); border-radius:10px; pointer-events:none; }
-    .preview-zone.is-preview input,
-    .preview-zone.is-preview textarea,
-    .preview-zone.is-preview select,
-    .preview-zone.is-preview button { cursor:not-allowed; }
-    .guide-list { margin:8px 0 0 18px; padding:0; font-size:13px; line-height:1.5; color:var(--txt); }
-    .guide-list li { margin-bottom:6px; }
-    .pill-note { font-size:12px; color:var(--muted); margin-top:8px; }
-    .workflow-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
-    @media (max-width:540px) { .workflow-grid { grid-template-columns:1fr; } }
+    :root {
+      --bg: #0b0f17;
+      --card: #121824;
+      --card-2: #171f2e;
+      --input: #0e141f;
+      --text: #eef2f7;
+      --muted: #98a8be;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --border: rgba(255, 255, 255, 0.11);
+      --blue-border: rgba(59, 130, 246, 0.55);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px 12px 60px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: #1d2636;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+    }
+    .trial-box {
+      border: 1.5px solid var(--blue-border);
+      background: #0f192b;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .trial-status {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-green { background: var(--green); }
+    .btn-blue { background: var(--blue); }
+    .btn-dark {
+      background: #232c3d;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 480px) {
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    input, textarea, select {
+      width: 100%;
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    input::placeholder, textarea::placeholder { color: #7e8fa8; }
+    textarea { min-height: 76px; resize: vertical; margin-top: 8px; }
+    .checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .guide-list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      font-size: 0.92rem;
+    }
+    .guide-list li { margin-bottom: 8px; }
+    .file-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      overflow: hidden;
+    }
+    .file-wrap input[type="file"] {
+      border: 0;
+      padding: 4px;
+      background: transparent;
+      font-size: 0.8rem;
+    }
+    .sub-card {
+      background: #0f1520;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .sub-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+    .sub-card ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+    }
+    .sub-card li { margin-bottom: 6px; }
+    code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.85em;
+    }
+
+    /* Full Playbook Gate — locks & blurs ALL setup features and how-to-use content */
+    .gate-shell {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+      margin-bottom: 14px;
+      min-height: 460px;
+    }
+    .gate-content {
+      padding: 16px;
+      -webkit-filter: blur(12px) saturate(0.65);
+      filter: blur(12px) saturate(0.65);
+      opacity: 0.30;
+      -webkit-user-select: none;
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+    .gate-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(11, 15, 23, 0.62), rgba(11, 15, 23, 0.94));
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+    .gate-box {
+      max-width: 440px;
+      width: 100%;
+      background: #171f2e;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+    }
+    .gate-shell.unlocked .gate-content {
+      -webkit-filter: none;
+      filter: none;
+      opacity: 1;
+      -webkit-user-select: auto;
+      user-select: auto;
+      pointer-events: auto;
+    }
+    .gate-shell.unlocked .gate-overlay {
+      display: none;
+    }
+    .verdict-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #0e141f;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      display: none;
+    }
+    .footer-note {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div id="onboardModal" class="card" style="display:none">
-      <div class="badge">MR. WOLF BRIEFING · FIRST RUN</div>
-      <h2>Calibrate Your Seat Before Rolling</h2>
-      <div class="muted" style="margin-bottom:8px">No fluff—just your floor, fuel math, and staging zone so every call matches how you actually run.</div>
-      <div class="grid3">
-        <input id="obFloor" type="number" step="0.1" placeholder="Floor $/mi" />
-        <input id="obMinGross" type="number" step="0.5" placeholder="Min ticket ($)" />
-        <input id="obMpg" type="number" step="0.1" placeholder="MPG" />
-      </div>
-      <div class="grid2" style="margin-top:8px">
-        <input id="obPin" type="text" placeholder="Pin / Staging" />
-        <input id="obRig" type="text" placeholder="Vehicle / rig" />
-      </div>
-      <div class="grid2" style="margin-top:10px">
-        <button class="acc" type="button" onclick="saveOnboarding()">Lock In &amp; Roll</button>
-        <button class="sec" type="button" onclick="dismissOnboarding()">Skip for Now</button>
-      </div>
-    </div>
-
-    <div class="card">
+    <!-- Top Section (Unblurred) -->
+    <section class="card">
       <div class="badge">DRIVZME v1.5 · MR. WOLF COPILOT</div>
-      <div class="banner">
-        <div id="gate" class="muted" style="color:var(--txt)">Status: Trial / Local Preview · Start your trial to enable controls.</div>
-        <a id="payLink" class="cta-link acc" href="https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01" target="_blank" rel="noopener noreferrer">Start 7-Day Free Trial · $14/mo</a>
-      </div>
-      <div class="preview-zone">
-        <div class="preview-body">
-          <div class="grid3" style="margin-top:8px">
-            <input id="floor" type="number" step="0.1" value="" placeholder="Floor $/mi" title="Soft floor $/mi" />
-            <input id="mpg" type="number" step="0.1" value="" placeholder="MPG" title="Vehicle MPG" />
-            <input id="gas" type="number" step="0.01" value="" placeholder="Gas $/gal" title="Gas $/gal" />
-          </div>
-          <div class="grid2" style="margin-top:8px">
-            <input id="pinZone" type="text" value="" placeholder="Current pin" />
-            <input id="rigName" type="text" value="" placeholder="Vehicle / rig" />
-          </div>
-          <div class="grid2" style="margin-top:8px">
-            <label class="muted" style="display:flex;gap:8px;align-items:center">
-              <input id="storm" type="checkbox" style="width:auto" /> Severe weather (+$0.50/mi)
-            </label>
-            <label class="muted" style="display:flex;gap:8px;align-items:center">
-              <input id="alcohol" type="checkbox" style="width:auto" /> Alcohol / ID check
-            </label>
-          </div>
+      <div class="trial-box">
+        <div class="trial-status" id="topTrialStatus">
+          Status: Trial / Local Preview · Start your trial to enable controls.
         </div>
-      </div>
-    </div>
-
-    <div class="card">
-        <h2>1. Capture Offer Screenshot or Enter Numbers</h2>
-        <div class="grid2" style="margin-bottom:8px">
-          <button class="sec" type="button" onclick="pasteScreenshot()">Paste Screenshot</button>
-          <input id="imgInput" type="file" accept="image/*" />
-        </div>
-        <div id="ocrStatus" class="muted">Drop a screenshot or punch the ticket—I'll call it straight.</div>
-        <div class="grid3" style="margin-top:8px">
-          <input id="pay" type="number" step="0.01" placeholder="Total pay ($)" />
-          <input id="batchPay" type="number" step="0.01" placeholder="Batch pay ($)" />
-          <input id="tipPay" type="number" step="0.01" placeholder="Tip ($)" />
-        </div>
-        <div class="grid3" style="margin-top:8px">
-          <input id="miles" type="number" step="0.1" placeholder="Loaded mi" />
-          <input id="mins" type="number" step="1" value="" placeholder="Est mins" />
-          <input id="returnMi" type="number" step="0.1" value="" placeholder="Deadhead / return mi" />
-        </div>
-        <div class="grid3" style="margin-top:8px">
-          <input id="minGross" type="number" step="0.5" value="" placeholder="Local min ($)" />
-          <input id="itemsCount" type="text" placeholder="Items / units" />
-          <input id="pts" type="text" placeholder="Pts / boost" />
-        </div>
-        <input id="storeRoute" type="text" placeholder="Store &amp; corridor" style="margin-top:8px" />
-        <textarea id="items" rows="2" placeholder="Extra notes (heavy, replacement risk, gate code)..." style="margin-top:8px"></textarea>
-        <div class="grid3" style="margin-top:8px">
-          <button type="button" onclick="runVerdict()">Verdict</button>
-          <button class="sec" type="button" onclick="speak()">Speaker</button>
-          <button class="sec" type="button" onclick="exportCsv()">Export CSV (spreadsheet)</button>
-        </div>
-        <div class="grid2" style="margin-top:8px">
-          <button id="logBtn" class="acc" type="button" onclick="logCurrentRun()" disabled>Log Accepted Run</button>
-          <button id="undoBtn" class="sec" type="button" onclick="undoLastRun()">Undo Last</button>
-        </div>
-        <div id="verdict" class="verdict"></div>
-        <div id="plan" class="muted" style="margin-top:6px"></div>
-        <div id="briefing" class="box" style="display:none"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div>
-        <h2>2. Live Reconciliation &amp; History</h2>
-        <div id="kpis" class="muted">Runs: 0 | Gross: $0.00 | Fuel: $0.00 | Net: $0.00 | Avg $/hr: $0.00</div>
-        <div id="history" class="log"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div>
-      <div class="badge">SETUP, SHORTCUT &amp; SPEED PLAYBOOK</div>
-      <h2>How to Set Up &amp; Use DrivzMe Most Efficiently</h2>
-      <div class="grid2" style="margin-bottom:8px">
-        <button id="shortcutBtn" class="acc" type="button" onclick="openShortcutGuide()">Shortcut Button · Add to Home</button>
-        <button class="sec" type="button" onclick="copyAppUrl()">Copy App Link</button>
-      </div>
-      <div id="shortcutStatus" class="muted" style="margin-bottom:6px">
-        Launch from your Home Screen shortcut so you can go from offer screen to verdict in seconds.
-      </div>
-      <ol class="guide-list">
-        <li><b>Unlock Once:</b> Tap <b>Start 7-Day Free Trial · $14/mo</b>, finish Stripe checkout, and return via the redirect URL so controls enable.</li>
-        <li><b>Pin the Shortcut Button:</b> Tap <b>Shortcut Button · Add to Home</b> above (iOS Safari: <b>Share → Add to Home Screen</b>; Android Chrome: <b>⋮ → Add to Home screen / Install app</b>) and move it to your dock.</li>
-        <li><b>Calibrate Before Shift:</b> Fill your floor $/mi, MPG, gas $/gal, staging pin, and rig once—they save locally. Flip <b>Severe weather</b> during storms.</li>
-        <li><b>Sub-10-Second Offer Loop:</b> Screenshot the ticket → switch to the shortcut → tap <b>Paste Screenshot</b> (or enter pay, loaded mi, deadhead, and est mins) → tap <b>Verdict</b>.</li>
-        <li><b>Hands-Free &amp; Clean Ledger:</b> Tap <b>Speaker</b> while rolling, tap <b>Log Accepted Run</b> only on batches you win, and <b>Export CSV (spreadsheet ledger)</b> at shift end.</li>
-      </ol>
-
-      <div id="setupGate" class="box">
-        <b>Action Button / Shortcut Button Setup (Full Step-by-Step)</b>
-        <div id="setupStatus" class="muted" style="margin-top:4px">Trial locked. Start your 7-day free trial above to unlock.</div>
+        <a class="btn btn-green" id="topTrialBtn" href="https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01" target="_blank" rel="noopener noreferrer">Start 7-Day Free Trial · $14/mo</a>
       </div>
 
-      <div class="workflow-grid">
-        <div class="box" style="margin-top:0">
-          <b>iPhone Shortcut Automation (Fastest)</b>
+      <div class="grid-3">
+        <input id="floorPerMile" type="number" step="0.01" placeholder="Floor $/mi" />
+        <input id="mpg" type="number" step="0.1" placeholder="MPG" />
+        <input id="gasPrice" type="number" step="0.01" placeholder="Gas $/gal" />
+      </div>
+      <div class="grid-2">
+        <input id="currentPin" type="text" placeholder="Current pin" />
+        <input id="vehicleRig" type="text" placeholder="Vehicle / rig" />
+      </div>
+      <div class="checks">
+        <label class="check-item"><input id="severeWeather" type="checkbox" /> <span>Severe weather (+$0.50/mi)</span></label>
+        <label class="check-item"><input id="alcoholCheck" type="checkbox" /> <span>Alcohol / ID check</span></label>
+      </div>
+    </section>
+
+    <!-- Offer Capture Card (Unblurred) -->
+    <section class="card">
+      <h2>1. Capture Offer Screenshot or Enter Numbers</h2>
+      <div class="grid-2">
+        <button class="btn btn-dark" type="button" id="pasteBtn">Paste Screenshot</button>
+        <div class="file-wrap"><input id="fileInput" type="file" accept="image/*" /></div>
+      </div>
+      <div class="muted" style="margin-bottom:10px">Drop a screenshot or punch the ticket—I'll call it straight.</div>
+
+      <div class="grid-3">
+        <input id="totalPay" type="number" step="0.01" placeholder="Total pay ($)" />
+        <input id="batchPay" type="number" step="0.01" placeholder="Batch pay ($)" />
+        <input id="tipPay" type="number" step="0.01" placeholder="Tip ($)" />
+      </div>
+      <div class="grid-3">
+        <input id="loadedMi" type="number" step="0.1" placeholder="Loaded mi" />
+        <input id="estMins" type="number" step="1" placeholder="Est mins" />
+        <input id="deadheadMi" type="number" step="0.1" placeholder="Deadhead / return" />
+      </div>
+      <div class="grid-3">
+        <input id="localMin" type="number" step="0.01" placeholder="Local min ($)" />
+        <input id="itemsUnits" type="number" step="1" placeholder="Items / units" />
+        <input id="ptsBoost" type="text" placeholder="Pts / boost" />
+      </div>
+      <input id="storeCorridor" type="text" placeholder="Store & corridor" />
+      <textarea id="extraNotes" placeholder="Extra notes (heavy, replacement risk, gate code)..."></textarea>
+
+      <div class="grid-3" style="margin-top:10px; margin-bottom:0">
+        <button class="btn btn-blue" type="button" id="verdictBtn">Verdict</button>
+        <button class="btn btn-dark" type="button" id="speakerBtn">Speaker</button>
+        <button class="btn btn-dark" type="button" id="exportBtn">Export CSV</button>
+      </div>
+      <div class="verdict-box" id="verdictBox"></div>
+    </section>
+
+    <!-- ENTIRE Setup, Shortcut & How-To-Use Playbook Card — BLURRED & LOCKED -->
+    <section class="gate-shell" id="playbookGate" data-gate-zone="1" aria-live="polite">
+      <div class="gate-content" id="playbookContent">
+        <div class="grid-2" style="margin-bottom:12px">
+          <button class="btn btn-green" type="button" id="addHomeBtn">Shortcut Button · Add to Home</button>
+          <button class="btn btn-dark" type="button" id="copyLinkBtn">Copy App Link</button>
+        </div>
+        <div class="muted">Launch from your Home Screen shortcut so you can go from offer screen to verdict in seconds.</div>
+        <ol class="guide-list">
+          <li><b>Unlock Once:</b> Tap <b>Start 7-Day Free Trial · $14/mo</b>, finish Stripe checkout, and return via the redirect URL so controls enable.</li>
+          <li><b>Pin the Shortcut Button:</b> Tap <b>Shortcut Button · Add to Home</b> above (iOS Safari: <b>Share → Add to Home Screen</b>; Android Chrome: <b>⋮ → Add to Home screen / Install app</b>) and move it to your dock.</li>
+          <li><b>Calibrate Before Shift:</b> Fill your floor $/mi, MPG, gas $/gal, staging pin, and rig once—they save locally. Flip Severe weather during storms.</li>
+          <li><b>Sub-10-Second Offer Loop:</b> Screenshot the ticket → switch to the shortcut → tap <b>Paste Screenshot</b> (or enter pay, loaded mi, deadhead, and est mins) → tap <b>Verdict</b>.</li>
+          <li><b>Hands-Free &amp; Clean Ledger:</b> Tap <b>Speaker</b> while rolling, tap <b>Log Accepted Run</b> only on batches you win, and <b>Export CSV (spreadsheet ledger)</b> at shift end.</li>
+        </ol>
+
+        <div class="sub-card" id="setupBox">
+          <h3>Action Button / Shortcut Button Setup (Full Step-by-Step)</h3>
+          <p class="muted" style="margin:4px 0">Unlock your subscription to load the full step-by-step Action Button, AssistiveTouch, Back Tap, and Android setup instructions from the server.</p>
+        </div>
+
+        <div class="sub-card">
+          <h3>iPhone Shortcut Automation (Fastest)</h3>
           <ul>
             <li>Pair <code>WolfShot</code> + <code>DrivzMeOpen</code> with Back Tap or AssistiveTouch so your thumbs never hunt menus.</li>
             <li>After taking an offer screenshot, open DrivzMe and tap <b>Paste Screenshot</b> to run OCR + Verdict.</li>
           </ul>
         </div>
-        <div class="box" style="margin-top:0">
-          <b>Accuracy Rules on the Road</b>
+
+        <div class="sub-card">
+          <h3>Accuracy Rules on the Road</h3>
           <ul>
             <li>Always include <b>Deadhead / return mi</b> when a drop pulls you out of your corridor.</li>
             <li>Check <b>Alcohol / ID check</b> before calling borderline tickets.</li>
           </ul>
         </div>
+
+        <div class="footer-note">
+          Efficiency rule: Never log rejected or missed batches—keep the CSV (spreadsheet ledger) strictly to completed runs.
+        </div>
       </div>
-      <div id="shortcutPanel" class="box" style="display:none">
-        <b>Quick Shortcut Steps</b>
-        <ul>
-          <li><b>iPhone / iPad (Safari):</b> Tap Share (□↑) → <b>Add to Home Screen</b> → <b>Add</b>.</li>
-          <li><b>Android (Chrome):</b> Tap <b>⋮</b> → <b>Add to Home screen</b> or <b>Install app</b>.</li>
-          <li><b>Desktop (Chrome / Edge):</b> Click the install icon in the address bar or use <b>Copy App Link</b>.</li>
-        </ul>
+
+      <div class="gate-overlay" id="gateOverlay">
+        <div class="gate-box">
+          <h2 style="margin:0 0 8px;">Setup, Shortcuts &amp; How-To Playbook</h2>
+          <div class="muted" id="gateMessage">Locked — start your 7-day free trial above to unlock all setup instructions, shortcut automation steps, and how-to guides.</div>
+          <a class="btn btn-green" id="overlayTrialBtn" href="https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01" target="_blank" rel="noopener noreferrer" style="margin-top:14px;">Start 7-Day Free Trial · $14/mo</a>
+          <div class="muted" id="gateStatus" style="margin-top:10px; font-size:0.82rem;">Checking subscription status…</div>
+        </div>
       </div>
-      <div class="pill-note">Efficiency rule: Never log rejected or missed batches—keep the CSV (spreadsheet ledger) strictly to completed runs.</div>
-    </div>
+    </section>
   </div>
 
   <script>
-    const STRIPE_URL = 'https://buy.stripe.com/14A14p8cl4CJcqQ6HW8ww01';
-    const KEY = 'drivzme_v1_logs';
-    const PREF_KEY = 'drivzme_v1_prefs';
-    const ONBOARD_KEY = 'drivzme_onboarded';
-    const SESSION_KEY = 'drivzme_pending_session';
-    const FORCE_UNLOCKED = false;
+    (function () {
+      const GATE_API_BASE = "https://drivzme-gate.wmoretti121.workers.dev";
+      const TOKEN_STORAGE_KEY = "drivzme_gate_token";
 
-    let logs = JSON.parse(localStorage.getItem(KEY) || '[]');
-    let lastSpeech = '';
-    let pendingRun = null;
-    let deferredInstallPrompt = null;
+      const gateEl = document.getElementById("playbookGate");
+      const setupBoxEl = document.getElementById("setupBox");
+      const messageEl = document.getElementById("gateMessage");
+      const statusEl = document.getElementById("gateStatus");
+      const topStatusEl = document.getElementById("topTrialStatus");
 
-    const payLinkEl = document.getElementById('payLink');
-    if (payLinkEl) payLinkEl.href = STRIPE_URL;
+      function enforceLock(reason) {
+        gateEl.classList.remove("unlocked");
+        if (reason) {
+          messageEl.textContent = reason;
+          statusEl.textContent = reason;
+        }
+        topStatusEl.textContent = "Status: Trial / Local Preview · Start your trial to enable controls.";
+      }
 
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById('shortcutBtn');
-      if (btn) btn.textContent = 'Shortcut Button · Install App';
-    });
-
-    async function openShortcutGuide() {
-      const panel = document.getElementById('shortcutPanel');
-      const status = document.getElementById('shortcutStatus');
-      panel.style.display = 'block';
-      if (deferredInstallPrompt) {
-        try {
-          deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice;
-          deferredInstallPrompt = null;
-          status.textContent = choice.outcome === 'accepted'
-            ? 'Shortcut added to your Home Screen.'
-            : 'Install dismissed—use the steps below anytime.';
+      function unlockWithHtml(html) {
+        if (typeof html !== "string" || !html.trim()) {
+          enforceLock("Locked — empty setup response.");
           return;
-        } catch {}
+        }
+        if (setupBoxEl) {
+          setupBoxEl.innerHTML = html;
+        }
+        gateEl.classList.add("unlocked");
+        statusEl.textContent = "Subscription active — full playbook unlocked.";
+        topStatusEl.textContent = "Status: Active Subscription · Full Playbook Unlocked.";
       }
-      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      status.textContent = isIOS
-        ? 'On iPhone/iPad: tap Safari Share (□↑) → Add to Home Screen.'
-        : 'Steps shown below—use your browser menu to add the shortcut.';
-    }
 
-    async function copyAppUrl() {
-      const status = document.getElementById('shortcutStatus');
-      const url = location.href.split('?')[0];
-      try {
-        await navigator.clipboard.writeText(url);
-        status.textContent = `Copied link: ${url}`;
-      } catch {
-        status.textContent = `App link: ${url}`;
-      }
-    }
-
-    function resetTestStorage() {
-      localStorage.removeItem(KEY);
-      localStorage.removeItem(PREF_KEY);
-      localStorage.removeItem(ONBOARD_KEY);
-      localStorage.removeItem(SESSION_KEY);
-      logs = [];
-      pendingRun = null;
-      document.getElementById('logBtn').disabled = true;
-      document.getElementById('verdict').textContent = '';
-      document.getElementById('plan').textContent = '';
-      document.getElementById('briefing').style.display = 'none';
-      render();
-      document.getElementById('gate').textContent = 'Status: Unlocked Test Build · Local test data cleared.';
-    }
-
-    function isUnlocked() {
-      if (FORCE_UNLOCKED) return true;
-      const params = new URLSearchParams(location.search);
-      const urlSession = params.get('session_id');
-      if (urlSession) {
-        localStorage.setItem(SESSION_KEY, urlSession);
-        history.replaceState({}, document.title, location.pathname);
-        return true;
-      }
-      return Boolean(localStorage.getItem(SESSION_KEY));
-    }
-
-    function setGateState(unlocked) {
-      document.querySelectorAll('[data-gate-zone]').forEach(zone => {
-        zone.classList.toggle('is-preview', !unlocked);
-        zone.querySelectorAll('input,textarea,select,button').forEach(el => {
-          if (el.id === 'logBtn') {
-            el.disabled = !pendingRun;
-          } else if (el.id === 'undoBtn') {
-            el.disabled = logs.length === 0;
-          } else {
-            el.disabled = false;
-          }
+      async function verifyCheckoutSession(sessionId) {
+        statusEl.textContent = "Verifying checkout session…";
+        const res = await fetch(`${GATE_API_BASE}/api/verify-session`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId }),
         });
-      });
-      if (unlocked) {
-        if (FORCE_UNLOCKED) {
-          document.getElementById('gate').textContent = 'Status: Unlocked Test Build · All controls active for testing.';
-        } else {
-          const sid = localStorage.getItem(SESSION_KEY) || '';
-          document.getElementById('gate').textContent = `Status: Active Trial (${sid.slice(0, 12)}...) · Locked to your floor & fuel math.`;
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.token) {
+          throw new Error(data.error || "Could not verify checkout session.");
         }
-        loadPrefs();
-        render();
-      } else {
-        document.getElementById('gate').textContent = 'Status: Trial / Local Preview · Start your trial to enable controls.';
-      }
-    }
-
-    function loadPrefs() {
-      const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
-      if (p.floor) document.getElementById('floor').value = p.floor;
-      if (p.mpg) document.getElementById('mpg').value = p.mpg;
-      if (p.gas) document.getElementById('gas').value = p.gas;
-      if (p.minGross) document.getElementById('minGross').value = p.minGross;
-      if (p.pinZone) document.getElementById('pinZone').value = p.pinZone;
-      if (p.rigName) document.getElementById('rigName').value = p.rigName;
-      if (!FORCE_UNLOCKED && !localStorage.getItem(ONBOARD_KEY)) {
-        document.getElementById('obFloor').value = document.getElementById('floor').value;
-        document.getElementById('obMinGross').value = document.getElementById('minGross').value;
-        document.getElementById('obMpg').value = document.getElementById('mpg').value;
-        document.getElementById('obPin').value = document.getElementById('pinZone').value;
-        document.getElementById('obRig').value = document.getElementById('rigName').value;
-        document.getElementById('onboardModal').style.display = 'block';
-      }
-    }
-
-    function savePrefs() {
-      localStorage.setItem(PREF_KEY, JSON.stringify({
-        floor: document.getElementById('floor').value,
-        mpg: document.getElementById('mpg').value,
-        gas: document.getElementById('gas').value,
-        minGross: document.getElementById('minGross').value,
-        pinZone: document.getElementById('pinZone').value,
-        rigName: document.getElementById('rigName').value
-      }));
-    }
-
-    function saveOnboarding() {
-      document.getElementById('floor').value = document.getElementById('obFloor').value.trim();
-      document.getElementById('minGross').value = document.getElementById('obMinGross').value.trim();
-      document.getElementById('mpg').value = document.getElementById('obMpg').value.trim();
-      document.getElementById('pinZone').value = document.getElementById('obPin').value.trim();
-      document.getElementById('rigName').value = document.getElementById('obRig').value.trim();
-      savePrefs();
-      localStorage.setItem(ONBOARD_KEY, '1');
-      document.getElementById('onboardModal').style.display = 'none';
-    }
-
-    function dismissOnboarding() {
-      localStorage.setItem(ONBOARD_KEY, '1');
-      document.getElementById('onboardModal').style.display = 'none';
-    }
-
-    ['floor','mpg','gas','minGross','pinZone','rigName'].forEach(id => {
-      document.getElementById(id).addEventListener('change', savePrefs);
-    });
-
-    function activeFloor() {
-      const base = parseFloat(document.getElementById('floor').value) || 0;
-      const storm = document.getElementById('storm').checked;
-      return storm ? base + 0.5 : base;
-    }
-
-    async function parseImage(file) {
-      // unlocked for top/app testing
-      const status = document.getElementById('ocrStatus');
-      status.textContent = 'Reading screenshot...';
-      const { data } = await Tesseract.recognize(file, 'eng');
-      const txt = data.text || '';
-      const payMatch = txt.match(/\$\s*(\d+(?:\.\d{2})?)/);
-      const miMatch = txt.match(/(\d+(?:\.\d+)?)\s*mi/i);
-      if (payMatch) document.getElementById('pay').value = payMatch[1];
-      if (miMatch) document.getElementById('miles').value = miMatch[1];
-      if (/wine|liquor|beer|alcohol/i.test(txt)) document.getElementById('alcohol').checked = true;
-      document.getElementById('items').value = txt.replace(/\s+/g, ' ').trim().slice(0, 180);
-      status.textContent = 'OCR pulled—check numbers and hit Verdict.';
-    }
-
-    async function pasteScreenshot() {
-      // unlocked for top/app testing
-      const status = document.getElementById('ocrStatus');
-      try {
-        if (!navigator.clipboard?.read) throw new Error('no-clipboard');
-        const items = await navigator.clipboard.read();
-        for (const item of items) {
-          const imgType = item.types.find(t => t.startsWith('image/'));
-          if (imgType) {
-            const blob = await item.getType(imgType);
-            return parseImage(blob);
-          }
-        }
-        status.textContent = 'No image on clipboard. Use file picker or iOS Share Sheet.';
-      } catch {
-        status.textContent = 'iOS blocked clipboard read. Opening library...';
-        document.getElementById('imgInput').click();
-      }
-    }
-
-    document.getElementById('imgInput').addEventListener('change', e => {
-      if (e.target.files?.[0]) parseImage(e.target.files[0]);
-    });
-    window.addEventListener('paste', e => {
-      // unlocked for top/app testing
-      const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
-      if (item) parseImage(item.getAsFile());
-    });
-
-    function runVerdict() {
-      // unlocked for top/app testing
-      savePrefs();
-      const rawPay = parseFloat(document.getElementById('pay').value);
-      const batch = parseFloat(document.getElementById('batchPay').value);
-      const tip = parseFloat(document.getElementById('tipPay').value);
-      const pay = !Number.isNaN(rawPay) ? rawPay : ((batch || 0) + (tip || 0));
-
-      const miles = Math.max(parseFloat(document.getElementById('miles').value) || 0, 0.1);
-      const retMi = Math.max(parseFloat(document.getElementById('returnMi').value) || 0, 0);
-      const minGross = parseFloat(document.getElementById('minGross').value) || 0;
-      const mins = Math.max(parseFloat(document.getElementById('mins').value) || 25, 1);
-      const mpg = Math.max(parseFloat(document.getElementById('mpg').value) || 20, 1);
-      const gas = parseFloat(document.getElementById('gas').value) || 0;
-      const alcohol = document.getElementById('alcohol').checked;
-      const storm = document.getElementById('storm').checked;
-      const pinZone = document.getElementById('pinZone').value.trim() || 'your zone';
-      const rigName = document.getElementById('rigName').value.trim() || 'your vehicle';
-      const route = document.getElementById('storeRoute').value.trim() || 'Local corridor';
-      const itemsText = document.getElementById('itemsCount').value.trim();
-      const ptsText = document.getElementById('pts').value.trim();
-      const notes = document.getElementById('items').value.trim();
-
-      const totalMi = miles + retMi;
-      const rate = pay / miles;
-      const allInRate = pay / totalMi;
-      const fuel = (totalMi / mpg) * gas;
-      const net = pay - fuel;
-      const hr = net / (mins / 60);
-      const floor = activeFloor();
-
-      let state = 'REJECT';
-      if (rate >= floor && pay >= minGross && (!alcohol || pay >= minGross + 2)) {
-        state = 'ACCEPT';
-      } else if (rate >= floor && (pay < minGross || alcohol)) {
-        state = 'BORDERLINE';
+        localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
       }
 
-      const vEl = document.getElementById('verdict');
-      vEl.className = 'verdict ' + (state === 'ACCEPT' ? 'accept' : state === 'BORDERLINE' ? 'borderline' : 'reject');
-      vEl.textContent = `${state}.`;
-
-      const boosted = /boost/i.test(ptsText) || /boost/i.test(notes) || (!Number.isNaN(batch) && batch >= pay * 0.75 && pay >= 15);
-      const summary = `${boosted ? 'Boosted ' : ''}$${pay.toFixed(2)} ${itemsText || 'run'} ($${rate.toFixed(2)}/mi loaded)—clears your $${floor.toFixed(2)}+/mi floor and $${minGross.toFixed(2)} local minimum${retMi > 0 ? ` even after ${retMi.toFixed(1)} mi deadhead from ${pinZone}` : ` from ${pinZone}`} in ${rigName}.`;
-
-      const breakdownBits = [
-        `${route} · $${pay.toFixed(2)}${!Number.isNaN(batch) || !Number.isNaN(tip) ? ` ($${(batch||0).toFixed(2)} batch + $${(tip||0).toFixed(2)} tip)` : ''}`,
-        `${miles.toFixed(1)} mi loaded${retMi > 0 ? ` + ${retMi.toFixed(1)} deadhead` : ''}`,
-        itemsText || 'Items not specified',
-        ptsText || (storm ? 'Storm boost active' : 'Standard ticket')
-      ];
-
-      const execLines = state === 'REJECT' ? [
-        `Pass. Leave the $${pay.toFixed(2)} ticket on the board and hold ${pinZone}.`,
-        'Do not burn fuel chasing a sub-floor split.',
-        'Ping when the next window clears.'
-      ] : [
-        `Hit Accept. Lock the $${pay.toFixed(2)} ticket before another driver grabs it.`,
-        alcohol
-          ? `In-and-out: Verify ID before handoff, clear the ${miles.toFixed(1)} mi drop, zero waiting on no-shows.`
-          : `In-and-out: Grab ${itemsText || 'the order'}, hit self-checkout, and clear the ${miles.toFixed(1)} mi drop.`,
-        `Hold corridor: After drop, stage near ${route.split('→')[0].trim()} or glide back toward ${pinZone}. Ping when cleared.`
-      ];
-
-      const briefEl = document.getElementById('briefing');
-      briefEl.style.display = 'block';
-      briefEl.innerHTML = `
-        <div class="muted" style="color:var(--txt)">${summary}</div>
-        <div style="margin-top:8px"><b>Breakdown</b><ul>
-          <li>Offer: ${breakdownBits.join(' · ')}</li>
-          <li>Gross $/mi (Loaded): $${rate.toFixed(2)}/mi ($${allInRate.toFixed(2)} all-in) · Est net $${net.toFixed(2)} ($${hr.toFixed(2)}/hr)</li>
-        </ul></div>
-        <div style="margin-top:8px"><b>Mr. Wolf Execution</b><ul>
-          ${execLines.map(x => `<li>${x}</li>`).join('')}
-        </ul></div>
-      `;
-
-      document.getElementById('plan').textContent = 'Not logged yet—tap Log Accepted Run only if you got the batch.';
-      lastSpeech = `${state}. ${summary} ${execLines[0]} ${execLines[1]}`;
-
-      pendingRun = {
-        pay,
-        miles: totalMi,
-        mins,
-        fuel,
-        net,
-        notes: `[${state}] ${route}${itemsText ? ' · ' + itemsText : ''}${notes ? ' · ' + notes : ''}`
-      };
-      document.getElementById('logBtn').disabled = false;
-    }
-
-    function logCurrentRun() {
-      if (!isUnlocked() || !pendingRun) return;
-      logs.unshift({ ts: new Date().toLocaleTimeString(), ...pendingRun });
-      localStorage.setItem(KEY, JSON.stringify(logs));
-      pendingRun = null;
-      document.getElementById('logBtn').disabled = true;
-      document.getElementById('plan').textContent = 'Logged. Ping when cleared.';
-      render();
-    }
-
-    function undoLastRun() {
-      if (!isUnlocked() || !logs.length) return;
-      logs.shift();
-      localStorage.setItem(KEY, JSON.stringify(logs));
-      render();
-    }
-
-    function speak() {
-      if (!isUnlocked() || !lastSpeech || !('speechSynthesis' in window)) return;
-      speechSynthesis.cancel();
-      speechSynthesis.speak(new SpeechSynthesisUtterance(lastSpeech));
-    }
-
-    function render() {
-      const gross = logs.reduce((s,r)=>s+r.pay,0);
-      const fuel = logs.reduce((s,r)=>s+r.fuel,0);
-      const net = gross - fuel;
-      const hrs = logs.reduce((s,r)=>s+(r.mins/60),0);
-      const avgHr = hrs > 0 ? net / hrs : 0;
-      document.getElementById('kpis').textContent =
-        `Runs: ${logs.length} | Gross: $${gross.toFixed(2)} | Fuel: $${fuel.toFixed(2)} | Net: $${net.toFixed(2)} | Avg $/hr: $${avgHr.toFixed(2)}`;
-      document.getElementById('history').innerHTML = logs.map(r =>
-        `<div class="row"><b>${r.ts}</b> · $${r.pay.toFixed(2)} / ${r.miles.toFixed(1)} mi · Net $${r.net.toFixed(2)} · ${r.notes || 'No notes'}</div>`
-      ).join('');
-      document.getElementById('undoBtn').disabled = logs.length === 0;
-    }
-
-    function exportCsv() {
-      // unlocked for top/app testing
-      const rows = ['time,pay,miles,mins,fuel,net,notes', ...logs.map(r =>
-        `${r.ts},${r.pay},${r.miles},${r.mins},${r.fuel.toFixed(2)},${r.net.toFixed(2)},"${(r.notes||'').replace(/"/g,'""')}"`
-      )];
-      const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'drivzme-ledger.csv';
-      a.click();
-    }
-
-    setGateState(isUnlocked());
-
-    const GATE_API_BASE = "https://drivzme-gate.YOUR_SUBDOMAIN.workers.dev";
-    const ENTITLEMENT_TOKEN_KEY = "drivzme_entitlement_token";
-
-    function renderLockedSetup(msg) {
-      const el = document.getElementById("setupGate");
-      if (!el) return;
-      el.innerHTML = `<b>Action Button / Shortcut Button Setup (Full Step-by-Step)</b><div id="setupStatus" class="muted" style="margin-top:4px">${msg}</div>`;
-    }
-
-    async function loadGatedSetup() {
-      const params = new URLSearchParams(location.search);
-      const sessionId = params.get("session_id");
-      if (sessionId) {
-        history.replaceState({}, document.title, location.pathname);
-        try {
-          const res = await fetch(`${GATE_API_BASE}/api/verify-session`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ session_id: sessionId }),
-          });
-          const data = await res.json();
-          if (res.ok && data.ok && data.token) {
-            localStorage.setItem(ENTITLEMENT_TOKEN_KEY, data.token);
-          } else {
-            localStorage.removeItem(ENTITLEMENT_TOKEN_KEY);
-            renderLockedSetup(data.error || "Trial could not be verified.");
-            return;
-          }
-        } catch {
-          renderLockedSetup("Could not reach verification server.");
+      async function fetchSetup() {
+        const token = (localStorage.getItem(TOKEN_STORAGE_KEY) || "").trim();
+        if (!token) {
+          enforceLock("Locked — start your 7-day free trial above to unlock all setup instructions, shortcut automation steps, and how-to guides.");
           return;
         }
-      }
-
-      const token = localStorage.getItem(ENTITLEMENT_TOKEN_KEY);
-      if (!token) {
-        renderLockedSetup("Trial locked. Start your 7-day free trial above to unlock.");
-        return;
-      }
-
-      try {
         const res = await fetch(`${GATE_API_BASE}/api/setup`, {
+          method: "GET",
           headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
         });
-        if (!res.ok) {
-          localStorage.removeItem(ENTITLEMENT_TOKEN_KEY);
-          renderLockedSetup("Trial expired or canceled. Start or renew your trial above.");
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.unlocked && data.html) {
+          unlockWithHtml(data.html);
           return;
         }
-        const data = await res.json();
-        const el = document.getElementById("setupGate");
-        if (el && data.unlocked && data.html) {
-          el.innerHTML = data.html;
-          document.getElementById("gate").textContent = "Status: Active Trial / Verified Subscription.";
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem(TOKEN_STORAGE_KEY);
         }
-      } catch {
-        renderLockedSetup("Unable to verify entitlement right now.");
+        enforceLock(data.error || "Locked — active subscription or trial required.");
       }
-    }
 
-    loadGatedSetup();
+      async function initGate() {
+        enforceLock("Checking subscription status…");
+        const url = new URL(window.location.href);
+        const sessionId = url.searchParams.get("session_id");
+        if (sessionId) {
+          try {
+            await verifyCheckoutSession(sessionId);
+          } catch (err) {
+            enforceLock(err.message || "Checkout verification failed.");
+          } finally {
+            url.searchParams.delete("session_id");
+            window.history.replaceState({}, "", url.toString());
+          }
+        }
+        try {
+          await fetchSetup();
+        } catch {
+          enforceLock("Unable to reach gate server. Try refreshing.");
+        }
+      }
 
+      document.getElementById("verdictBtn").addEventListener("click", () => {
+        const pay = parseFloat(document.getElementById("totalPay").value) || 0;
+        const loaded = parseFloat(document.getElementById("loadedMi").value) || 0;
+        const deadhead = parseFloat(document.getElementById("deadheadMi").value) || 0;
+        const floor = parseFloat(document.getElementById("floorPerMile").value) || 1.5;
+        const weather = document.getElementById("severeWeather").checked ? 0.5 : 0;
+        const totalMi = loaded + deadhead;
+        const reqFloor = floor + weather;
+        const perMi = totalMi > 0 ? pay / totalMi : 0;
+        const box = document.getElementById("verdictBox");
+        box.style.display = "block";
+        box.textContent = totalMi > 0
+          ? `Rate: $${perMi.toFixed(2)}/mi (Target floor: $${reqFloor.toFixed(2)}/mi) — ${perMi >= reqFloor ? "ACCEPT" : "DECLINE"}`
+          : "Enter total pay and loaded miles to calculate a verdict.";
+      });
+
+      document.getElementById("copyLinkBtn").addEventListener("click", () => {
+        navigator.clipboard?.writeText(window.location.href);
+        alert("App link copied!");
+      });
+
+      document.getElementById("addHomeBtn").addEventListener("click", () => {
+        alert("On iPhone Safari: tap Share → Add to Home Screen. On Android Chrome: tap ⋮ → Add to Home screen.");
+      });
+
+      initGate();
+    })();
   </script>
 </body>
 </html>
