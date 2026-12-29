@@ -440,7 +440,7 @@
           try {
             await verifyCheckoutSession(sessionId);
           } catch (err) {
-            enforceLock(err.message || "Checkout verification failed.");
+            enforceLock("Verify error: " + (err.message || "Checkout verification failed."));
             return;
           } finally {
             url.searchParams.delete("session_id");
@@ -449,8 +449,8 @@
         }
         try {
           await fetchSetup();
-        } catch {
-          enforceLock("Unable to reach gate server. Try refreshing.");
+        } catch (err) {
+          enforceLock("Setup error: " + (err.message || "Unable to reach gate server."));
         }
       }
 
