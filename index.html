@@ -441,6 +441,7 @@
             await verifyCheckoutSession(sessionId);
           } catch (err) {
             enforceLock(err.message || "Checkout verification failed.");
+            return;
           } finally {
             url.searchParams.delete("session_id");
             window.history.replaceState({}, "", url.toString());
